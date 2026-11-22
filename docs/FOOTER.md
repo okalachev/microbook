@@ -1,0 +1,1 @@
+© 2026 Oleg Kalachev · [MIT License](https://opensource.org/license/mit)

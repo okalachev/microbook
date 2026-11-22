@@ -7,8 +7,8 @@
     "microbook": "src/cli.js"
   },
   "scripts": {
-    "build": "node src/cli.js build example",
-    "serve": "node src/cli.js serve example"
+    "build": "node src/cli.js build docs",
+    "serve": "node src/cli.js serve docs"
   },
   "engines": {
     "node": ">=20"

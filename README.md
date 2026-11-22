@@ -23,4 +23,4 @@ node src/cli.js serve [source] [--out _site] [--port 3000]
 
 The output folder can also be set with the `MICROBOOK_OUT` environment variable, and the port with `PORT`.
 
-The [example site](example/README.md) documents and demonstrates every feature. Build it with `npm run build` or view it with `npm run serve`.
+The [documentation](docs/README.md) is itself a microbook site that demonstrates every feature. Build it with `npm run build` or view it with `npm run serve`.
