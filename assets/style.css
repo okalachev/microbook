@@ -269,6 +269,9 @@ img, video { height: auto; }
 figure { text-align: center; }
 figure > * { vertical-align: middle; }
 figcaption { margin-top: .5rem; font-size: .875rem; color: var(--muted); }
+img.left, img.right { display: block; }
+img.left { margin-right: auto; }
+img.right { margin-left: auto; }
 main img { transition: transform .3s; }
 main img:not(a img) { cursor: zoom-in; }
 main :has(img.zoomed) { overflow: visible !important; } /* tables and other scrolling blocks would clip the zoomed image */

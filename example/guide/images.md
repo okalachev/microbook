@@ -27,6 +27,14 @@ Several images in one paragraph stand side by side:
 
 An image inside text stays inline: ![](../favicon.svg) like this.
 
+## Alignment
+
+To put an image at the left or the right edge instead of the center, give it the class `left` or `right`. The image stays a separate block: text does not wrap around it, unlike `align="left"`.
+
+<img src="images/diagram.svg" alt="Quadcopter diagram" width="240" class="left">
+
+<img src="images/diagram.svg" alt="Quadcopter diagram" width="240" class="right">
+
 ## Paths
 
 Paths can be relative to the page, `images/diagram.svg`, or absolute from the site root, `/guide/images/diagram.svg`. Absolute paths are made relative at build time, so the site works from any folder:
