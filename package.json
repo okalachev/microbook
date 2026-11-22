@@ -1,0 +1,23 @@
+{
+  "name": "microbook",
+  "version": "0.1.0",
+  "description": "Minimal static site generator for Markdown documentation",
+  "type": "module",
+  "bin": {
+    "microbook": "src/cli.js"
+  },
+  "scripts": {
+    "build": "node src/cli.js build example",
+    "serve": "node src/cli.js serve example"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "markdown-it-footnote": "^4.0.0"
+  }
+}

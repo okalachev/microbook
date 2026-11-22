@@ -1,0 +1,4 @@
+/* Site-wide CSS: linked from SUMMARY.md, so it applies to every page that uses that SUMMARY.md */
+
+body > header > p:first-child a { font-weight: 600; }
+body > header > p:first-child img { height: 1.5rem; }

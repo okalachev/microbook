@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+  <style>
+    .arm { stroke: #8c959f; stroke-width: 10; stroke-linecap: round; }
+    .rotor { fill: #0969da; fill-opacity: .15; stroke: #0969da; stroke-width: 3; }
+    .cw { fill: #1a7f37; fill-opacity: .15; stroke: #1a7f37; }
+    .body { fill: #57606a; }
+    .arrow { fill: none; stroke: #cf222e; stroke-width: 3; marker-end: url(#head); }
+  </style>
+  <defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+  <line class="arm" x1="200" y1="80" x2="440" y2="240"/>
+  <line class="arm" x1="440" y1="80" x2="200" y2="240"/>
+  <circle class="rotor" cx="200" cy="80" r="62"/>
+  <circle class="rotor cw" cx="440" cy="80" r="62"/>
+  <circle class="rotor cw" cx="200" cy="240" r="62"/>
+  <circle class="rotor" cx="440" cy="240" r="62"/>
+  <rect class="body" x="280" y="130" width="80" height="60" rx="12"/>
+  <path class="arrow" d="M320 120V30"/>
+  <path class="arrow" d="M370 160H520"/>
+</svg>

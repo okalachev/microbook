@@ -1,0 +1,100 @@
+// microbook: theme, sidebar, code copying, image zoom.
+// Loaded in <head> without defer, so the saved theme and sidebar state apply before the first paint.
+
+(() => {
+  const root = document.documentElement;
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const narrow = matchMedia('(max-width: 50rem)');
+  const storage = {
+    get(key) { try { return localStorage.getItem(key) } catch {} },
+    set(key, value) { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key) } catch {} },
+  };
+
+  root.dataset.theme = storage.get('microbook-theme') ?? '';
+  root.classList.toggle('sidebar-hidden', storage.get('microbook-sidebar') === 'hidden');
+
+  function toggleTheme() {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
+    const theme = dark ? 'light' : 'dark';
+    root.dataset.theme = theme === (systemDark.matches ? 'dark' : 'light') ? '' : theme; // back to the system theme
+    storage.set('microbook-theme', root.dataset.theme);
+    syncPictures();
+  }
+
+  // <picture><source media="(prefers-color-scheme: dark)"> follows the chosen theme too
+  function syncPictures() {
+    for (const source of document.querySelectorAll('source[media*="prefers-color-scheme"]')) {
+      source.dataset.media ??= source.media;
+      const theme = root.dataset.theme;
+      source.media = theme ? (source.dataset.media.includes(theme) ? 'all' : 'not all') : source.dataset.media;
+    }
+  }
+
+  function toggleSidebar() {
+    if (narrow.matches) root.classList.toggle('sidebar-open');
+    else storage.set('microbook-sidebar', root.classList.toggle('sidebar-hidden') ? 'hidden' : '');
+  }
+
+  let zoomed;
+
+  function zoom(img) {
+    img.classList.add('zoomed'); // first, as it lets the image out of scrolling containers, which may move it
+    const rect = img.getBoundingClientRect();
+    const width = root.clientWidth, height = root.clientHeight, margin = 16;
+    const scale = Math.min((width - 2 * margin) / rect.width, (height - 2 * margin) / rect.height);
+    const x = width / 2 - rect.left - rect.width / 2, y = height / 2 - rect.top - rect.height / 2;
+    img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    zoomed = img;
+  }
+
+  function unzoom() {
+    if (!zoomed) return;
+    const img = zoomed;
+    zoomed = null;
+    img.style.transform = '';
+    img.addEventListener('transitionend', () => zoomed !== img && img.classList.remove('zoomed'), { once: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) img.classList.remove('zoomed');
+  }
+
+  addEventListener('scroll', unzoom, { passive: true });
+  addEventListener('resize', unzoom);
+  addEventListener('keydown', e => e.key === 'Escape' && unzoom());
+  addEventListener('click', e => {
+    if (zoomed) return unzoom();
+    const img = e.target.closest('main img');
+    if (img && !img.closest('a')) zoom(img);
+  });
+
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelector('[data-action="sidebar"]')?.addEventListener('click', toggleSidebar);
+    document.querySelector('[data-action="theme"]')?.addEventListener('click', toggleTheme);
+    document.querySelector('body > main').addEventListener('click', () => root.classList.remove('sidebar-open'));
+    syncPictures();
+
+    // Search with Google within this site
+    const site = document.querySelector('search [name="as_sitesearch"]');
+    if (site && !site.value) site.value = location.host;
+
+    // Keep the current page visible in a long sidebar
+    const aside = document.querySelector('body > aside');
+    const current = aside?.querySelector('[aria-current="page"]');
+    if (current?.offsetTop + current?.offsetHeight > aside.clientHeight) aside.scrollTop = current.offsetTop - aside.clientHeight / 3;
+
+    // Copy buttons for code blocks
+    for (const code of document.querySelectorAll('main pre > code')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.ariaLabel = 'Copy';
+      button.onclick = () => navigator.clipboard.writeText(code.textContent).then(() => {
+        button.classList.add('copied');
+        setTimeout(() => button.classList.remove('copied'), 1500);
+      });
+      code.after(button);
+    }
+
+    // External link addresses are printed after the link text, unless the text already shows the address
+    for (const a of document.querySelectorAll('main a[href^="http"]')) {
+      if (!a.textContent.includes(a.host)) a.dataset.href = a.href;
+    }
+  });
+})();

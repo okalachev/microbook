@@ -1,0 +1,1 @@
+Any file that is not Markdown is copied to the built site unchanged.
