@@ -9,7 +9,7 @@ import { serve } from './serve.js';
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    out: { type: 'string', short: 'o', default: '_site' },
+    out: { type: 'string', short: 'o', default: process.env.MICROBOOK_OUT ?? '_site' },
     port: { type: 'string', short: 'p', default: process.env.PORT ?? '3000' },
     help: { type: 'boolean', short: 'h' },
   },
