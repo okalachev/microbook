@@ -12,14 +12,17 @@ const types = {
   woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm',
   wasm: 'application/wasm', zip: 'application/zip',
 };
-const reloader = '<script>new EventSource("/.microbook-reload").onmessage = () => location.reload()</script>';
+// Live reload asks for the build number every second. A permanent connection (EventSource) is not used:
+// browsers allow only 6 connections to a server, and a few open tabs would block loading pages.
+const reloader = build => `<script>setInterval(() => fetch("/.microbook-build").then(r => r.text())
+  .then(b => b !== "${build}" && location.reload(), () => {}), 1000)</script>`;
 
 export function serve(src, out, port) {
   out = path.resolve(out);
-  const clients = new Set();
+  let number = 0;
   const rebuild = () => {
     try { build(src, out, { base: '/' }) } catch (e) { console.error(e) }
-    for (const client of clients) client.write('data: reload\n\n');
+    number++;
   };
   rebuild();
 
@@ -34,12 +37,7 @@ export function serve(src, out, port) {
 
   http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
-    if (pathname === '/.microbook-reload') {
-      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
-      clients.add(res);
-      req.on('close', () => clients.delete(res));
-      return;
-    }
+    if (pathname === '/.microbook-build') return res.writeHead(200, { 'cache-control': 'no-store' }).end(String(number));
     let file = path.join(out, decodeURIComponent(pathname));
     if (!file.startsWith(out)) return res.writeHead(403).end();
     if (fs.statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
@@ -51,7 +49,7 @@ export function serve(src, out, port) {
     const type = types[path.extname(file).slice(1).toLowerCase()] ?? 'application/octet-stream';
     let body = read(file);
     if (!body) return res.writeHead(404).end(); // the site is being rebuilt right now
-    if (type === 'text/html') body = body.toString().replace('</body>', reloader + '\n</body>');
+    if (type === 'text/html') body = body.toString().replace('</body>', reloader(number) + '\n</body>');
     res.writeHead(status, { 'content-type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''), 'cache-control': 'no-store' });
     res.end(body);
   }).listen(port, () => console.log(`Serving on http://localhost:${port}`));
