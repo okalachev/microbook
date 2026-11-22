@@ -258,8 +258,10 @@ pre > button.copied::before { mask-image: url("data:image/svg+xml,<svg xmlns='ht
 
 /* Tables */
 table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: .4rem .75rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
-th { font-weight: 600; border-bottom-width: 2px; }
+th, td { padding: .4rem .75rem; border: 1px solid var(--border); text-align: start; vertical-align: top; }
+th { font-weight: 600; background: var(--bg-alt); }
+.clean :is(th, td) { border-inline: 0; }
+.clean th { background: none; border-bottom-width: 2px; }
 
 /* Images and media: centered when standing alone, zoomed on click */
 img, video, iframe { max-width: 100%; }
