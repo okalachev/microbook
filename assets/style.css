@@ -125,7 +125,7 @@ body:has(> aside)::before { content: ""; grid-area: aside; border-right: 1px sol
 body > aside :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
 body > aside ol { padding-left: 1.75em; list-style: decimal; }
 body > aside ol > li::marker { content: counters(list-item, ".") ". "; color: var(--muted); font-size: .9em; }
-body > aside li > :is(ul, ol) { margin: .125rem 0 .25rem .625rem; padding-left: .5rem; border-left: 1px solid var(--border); }
+body > aside li > :is(ul, ol) { margin: .125rem 0 .25rem .625rem; padding-left: .5rem; }
 body > aside li > ol { padding-left: 2.25em; }
 body > aside li { margin: .0625rem 0; }
 body > aside li > p { margin: 0; }
