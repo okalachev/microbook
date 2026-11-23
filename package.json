@@ -12,12 +12,16 @@
   "bin": {
     "microbook": "src/cli.js"
   },
+  "files": [
+    "src",
+    "assets"
+  ],
   "scripts": {
     "build": "node src/cli.js build docs",
     "serve": "node src/cli.js serve docs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.11"
   },
   "license": "MIT",
   "dependencies": {

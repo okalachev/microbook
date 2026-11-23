@@ -2,11 +2,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, escape } from './markdown.js';
 
 const posix = path.posix;
 const assets = path.join(import.meta.dirname, '..', 'assets');
-const katex = path.join(import.meta.dirname, '..', 'node_modules', 'katex', 'dist');
+const katex = path.dirname(fileURLToPath(import.meta.resolve('katex'))); // wherever npm installed it
 const PARTS = /^(summary|header|footer)\.md$/i; // inherited by all pages in the directory and below
 const INDEX = /^(index|readme)\.md$/i;
 
@@ -158,10 +159,8 @@ export function build(src, out, { base } = {}) {
   // Assets, sitemap, report
   fs.cpSync(assets, path.join(out, 'microbook'), { recursive: true });
   if (math) {
-    fs.cpSync(katex, path.join(out, 'microbook', 'katex'), {
-      recursive: true,
-      filter: f => fs.statSync(f).isDirectory() || /katex\.min\.css$|\.woff2$/.test(f),
-    });
+    fs.cpSync(path.join(katex, 'katex.min.css'), path.join(out, 'microbook', 'katex', 'katex.min.css'));
+    fs.cpSync(path.join(katex, 'fonts'), path.join(out, 'microbook', 'katex', 'fonts'), { recursive: true, filter: f => !/\.(woff|ttf)$/.test(f) });
   }
   if (url) {
     const loc = file => escape(new URL(encodeURI(file.replace(/(^|\/)index\.html$/, '$1')), url.replace(/\/?$/, '/')).href);
