@@ -163,6 +163,7 @@ h6 { color: var(--muted); }
 
 p, ul, ol, dl, pre, table, blockquote, figure, details { margin: 1rem 0; }
 p { text-wrap: pretty; }
+.center { display: block; text-align: center; }
 
 a { color: var(--link); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-color: currentColor; }
