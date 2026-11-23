@@ -5,7 +5,7 @@ microbook is a minimal static site generator for Markdown documentation. It is b
 ## Principles
 
 - **Minimal and readable.** The code is short, plain and written for humans. No clever abstractions, no wrappers around things that already exist.
-- **Few dependencies.** Plain JavaScript (ES modules, no TypeScript), Node.js ≥ 20, no frameworks, no build step. Dependencies are `markdown-it`, `markdown-it-footnote`, `highlight.js` and `katex`. Add one only when writing it ourselves would be unreasonable.
+- **Few dependencies.** Plain JavaScript (ES modules, no TypeScript), Node.js ≥ 20.11, no frameworks, no build step. Dependencies are `markdown-it`, `markdown-it-footnote`, `highlight.js` and `katex`. Add one only when writing it ourselves would be unreasonable.
 - **Use what exists.** Prefer built-in Node.js modules (`node:util` parseArgs, `fs.watch`, `http`) and browser features (`light-dark()`, `<search>`, `<menu>`, `:has()`, `aria-current`, print CSS) over custom code.
 - **Standard HTML.** `header`, `aside`, `main`, `footer`, `figure`/`img`, `a`, `ul`/`ol`, `p`, `blockquote`, `table`. No extra wrappers or classes where an element or attribute already says it. All interface elements are icons, never words, so the site works in any language.
 - **Real links.** Every link is an ordinary link to a real page. No SPA, no history API, no client-side routing.
