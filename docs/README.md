@@ -11,7 +11,7 @@ node src/cli.js serve docs   # build, serve on http://localhost:3000 and reload 
 
 ## What is supported
 
-- [GitHub Flavored Markdown](guide/markdown.md), including raw HTML, tables, task lists and footnotes. Explicit list numbers are kept.
+- [GitHub Flavored Markdown](guide/markdown.md), including raw HTML, tables, task lists and footnotes.
 - [Syntax highlighting](guide/code.md) with a copy button on every code block.
 - [LaTeX math](guide/math.md), with GitHub and mdBook syntax.
 - [GitHub alerts](guide/alerts.md), shown with only a color and an icon.
