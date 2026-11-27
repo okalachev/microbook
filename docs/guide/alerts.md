@@ -1,6 +1,6 @@
 # Alerts
 
-Alerts use [GitHub's syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts): a quote that starts with the type of the alert. They are shown with only a color and an icon, without a word such as "Note", so they look the same in any language.
+Alerts use [GitHub's syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts): a quote block that starts with the type of the alert. They are shown with only a color and an icon, so they look the same in any language.
 
 ```markdown
 > [!NOTE]

@@ -32,4 +32,4 @@ lang: en
 
 ---
 
-You are reading `SUMMARY.md`: this sidebar can [hold](structure/layout.md#sidebar) any valid Markdown, like this very paragraph.
+You are reading `SUMMARY.md`: this sidebar can hold any valid Markdown, like this very paragraph.

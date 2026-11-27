@@ -1,6 +1,6 @@
 # Markdown
 
-microbook supports [GitHub Flavored Markdown](https://github.github.com/gfm/) and any HTML inside it. Each example below shows its source and then the result.
+microbook supports [GitHub Flavored Markdown](https://github.github.com/gfm/) and any HTML inside it.
 
 ## Text
 
@@ -97,20 +97,20 @@ Task lists:
 Tables are centered. Colons in the separator line align the columns:
 
 ```markdown
-| Motor       | Rotation | Pin | Thrust, g |
-|:------------|:--------:|----:|----------:|
-| Front left  |    ↺     |  12 |       312 |
-| Front right |    ↻     |  13 |       308 |
-| Rear left   |    ↻     |  14 |       315 |
-| Rear right  |    ↺     |  15 |       310 |
+| Motor       | Rotation | Pin |
+|:------------|:--------:|----:|
+| Front left  |    ↺     |  12 |
+| Front right |    ↻     |  13 |
+| Rear left   |    ↻     |  14 |
+| Rear right  |    ↺     |  15 |
 ```
 
-| Motor       | Rotation | Pin | Thrust, g |
-|:------------|:--------:|----:|----------:|
-| Front left  |    ↺     |  12 |       312 |
-| Front right |    ↻     |  13 |       308 |
-| Rear left   |    ↻     |  14 |       315 |
-| Rear right  |    ↺     |  15 |       310 |
+| Motor       | Rotation | Pin |
+|:------------|:--------:|----:|
+| Front left  |    ↺     |  12 |
+| Front right |    ↻     |  13 |
+| Rear left   |    ↻     |  14 |
+| Rear right  |    ↺     |  15 |
 
 The `clean` class removes vertical lines. A Markdown table can't have a class, so it is wrapped in a `<div>`, with blank lines around the table:
 

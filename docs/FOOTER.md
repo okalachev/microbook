@@ -1,1 +1,1 @@
-© 2026 Oleg Kalachev · [MIT License](https://opensource.org/license/mit)
+© 2026 Oleg Kalachev · [MIT License](https://opensource.org/license/mit). This line comes from `FOOTER.md` — it can be any Markdown you want.

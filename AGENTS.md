@@ -22,7 +22,7 @@ microbook is a minimal static site generator for Markdown documentation. It is b
 - `src/markdown.js`: markdown-it with GitHub alerts, math (GitHub and mdBook syntax, KaTeX at build time), explicit list numbers (`<li value>`), task lists, figures, GitHub-like autolinks.
 - `src/serve.js`: development server with live reload (pages poll the build number; no permanent connections).
 - `assets/style.css`, `assets/script.js`: the only style and script, copied to `microbook/` in the built site.
-- `docs/`: documentation site that also demonstrates every feature, in English and Russian (`docs/ru/`). Keep it up to date when adding or changing features.
+- `docs/`: documentation site that also demonstrates every feature, in English and Russian (`docs/ru/`). Keep both language versions accurate and up to date when changing features, behavior, or usage instructions.
 
 ## Rules of the site format
 

@@ -74,8 +74,6 @@ motors:
 + float kp = 0.05;
 ```
 
-## Without a language
-
 A block without a language is not highlighted:
 
 ````markdown

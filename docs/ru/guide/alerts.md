@@ -1,6 +1,6 @@
 # Плашки
 
-Плашки используют [синтаксис GitHub](https://docs.github.com/ru/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts): цитату, которая начинается с типа плашки. Они обозначаются только цветом и иконкой, без слов вроде «Примечание», поэтому выглядят одинаково на любом языке.
+Плашки используют [синтаксис GitHub](https://docs.github.com/ru/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts): блок цитаты, которая начинается с типа плашки. Они обозначаются только цветом и иконкой и выглядят одинаково на любом языке.
 
 ```markdown
 > [!NOTE]

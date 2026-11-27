@@ -46,7 +46,7 @@ Or into a `math` code block:
 
 ## mdBook syntax
 
-The syntax of mdBook's MathJax support works too, so a book moves from mdBook without changes. As in mdBook, backslashes are doubled:
+The syntax of mdBook's MathJax support works too. As in mdBook, backslashes are doubled:
 
 ```markdown
 Inline \\( a^2 + b^2 = c^2 \\) and display:

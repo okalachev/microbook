@@ -71,7 +71,7 @@ The ☰ button hides or shows the sidebar. On a narrow screen the sidebar is hid
 
 The header and the footer are not fixed and scroll with the page. In the header, a paragraph and a list are laid out in a row, which makes a simple navigation bar.
 
-The header of this site is made from this `HEADER.md`:
+Example of `HEADER.md`:
 
 ```markdown
 [![](favicon.svg) microbook](README.md)
@@ -85,7 +85,7 @@ The header of this site is made from this `HEADER.md`:
 `FOOTER.md` is a single line:
 
 ```markdown
-© 2026 microbook authors · [MIT License](https://opensource.org/license/mit) · [sitemap.xml](sitemap.xml)
+© 2026 The authors · [MIT License](https://opensource.org/license/mit) · [sitemap.xml](sitemap.xml)
 ```
 
 ## Theme
