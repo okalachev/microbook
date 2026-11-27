@@ -23,11 +23,11 @@
 lang: ru
 ---
 
-<title>microbook</title>
+<title>Microbook</title>
 <meta name="description" content="Минималистичный генератор статических сайтов для документации.">
 <link rel="stylesheet" href="../custom.css">
 
-# [microbook](README.md)
+# [Microbook](README.md)
 
 1. [Как писать страницы](guide/README.md)
    1. [Markdown](guide/markdown.md)
@@ -74,7 +74,7 @@ lang: ru
 Пример `HEADER.md`:
 
 ```markdown
-[![](../favicon.svg) microbook](README.md)
+[![](../favicon.svg) Microbook](README.md)
 
 - [Руководство](guide/README.md)
 - [Структура](structure/README.md)

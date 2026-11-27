@@ -8,7 +8,7 @@ This folder is a subsite: its own `SUMMARY.md` replaces the sidebar of the whole
 The sidebar of the blog comes from `blog/SUMMARY.md`:
 
 ```markdown
-<title>microbook blog</title>
+<title>Microbook blog</title>
 <link rel="stylesheet" href="../custom.css">
 
 # [Blog](README.md)

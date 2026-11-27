@@ -1,4 +1,4 @@
-[![](../favicon.svg) microbook](README.md)
+[![](../favicon.svg) Microbook](README.md)
 
 - [Руководство](guide/README.md)
 - [Структура](structure/README.md)

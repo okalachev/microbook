@@ -1,6 +1,6 @@
 # Site structure
 
-microbook needs no particular structure: Markdown files can be in any folders, and the built site has the same folders.
+Microbook needs no particular structure: Markdown files can be in any folders, and the built site has the same folders.
 
 This documentation is built from such a folder:
 

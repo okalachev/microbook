@@ -38,7 +38,7 @@ To add CSS or JavaScript to the whole site, put the tags at the start of `SUMMAR
 
 ## Overriding the style
 
-microbook has a single built-in style. Override what you need in your own CSS. Colors and sizes are CSS variables:
+Microbook has a single built-in style. Override what you need in your own CSS. Colors and sizes are CSS variables:
 
 ```css
 :root {

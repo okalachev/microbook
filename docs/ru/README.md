@@ -17,7 +17,7 @@ microbook собирает статический сайт из папки с Ma
 
 ## Использование
 
-Установка microbook:
+Установка Microbook:
 
 ```bash
 npm install -g microbook

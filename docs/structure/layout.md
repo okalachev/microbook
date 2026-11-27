@@ -23,11 +23,11 @@ The sidebar of this site is made from this `SUMMARY.md`:
 lang: en
 ---
 
-<title>microbook</title>
+<title>Microbook</title>
 <meta name="description" content="A minimal static site generator for documentation.">
 <link rel="stylesheet" href="custom.css">
 
-# [microbook](README.md)
+# [Microbook](README.md)
 
 1. [Writing pages](guide/README.md)
    1. [Markdown](guide/markdown.md)
@@ -74,7 +74,7 @@ The header and the footer are not fixed and scroll with the page. In the header,
 Example of `HEADER.md`:
 
 ```markdown
-[![](favicon.svg) microbook](README.md)
+[![](favicon.svg) Microbook](README.md)
 
 - [Guide](guide/README.md)
 - [Structure](structure/README.md)

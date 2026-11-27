@@ -1,4 +1,4 @@
-<title>microbook blog</title>
+<title>Microbook blog</title>
 <link rel="stylesheet" href="../custom.css">
 
 # [Blog](README.md)

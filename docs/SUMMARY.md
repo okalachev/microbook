@@ -2,7 +2,7 @@
 lang: en
 ---
 
-<title>microbook</title>
+<title>Microbook — minimalist static site generator</title>
 <meta name="description" content="A minimal static site generator for documentation.">
 <link rel="stylesheet" href="custom.css">
 

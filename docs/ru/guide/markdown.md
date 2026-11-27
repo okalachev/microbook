@@ -1,6 +1,6 @@
 # Markdown
 
-microbook поддерживает [GitHub Flavored Markdown](https://github.github.com/gfm/) и произвольный HTML внутри него.
+Microbook поддерживает [GitHub Flavored Markdown](https://github.github.com/gfm/) и произвольный HTML внутри него.
 
 ## Текст
 

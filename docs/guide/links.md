@@ -1,6 +1,6 @@
 # Links
 
-Links work as written. microbook does not intercept navigation: every link is an ordinary link. Each row of the table is a working link, with its source on the right:
+Links work as written. Microbook does not intercept navigation: every link is an ordinary link. Each row of the table is a working link, with its source on the right:
 
 | Link | Source |
 |------|--------|

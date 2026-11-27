@@ -1,4 +1,4 @@
-<title>Блог microbook</title>
+<title>Блог Microbook</title>
 <link rel="stylesheet" href="../../custom.css">
 
 # [Блог](README.md)

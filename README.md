@@ -1,6 +1,6 @@
-# microbook
+<p align=center><big><b>Microbook</b> — a minimalist static site generator.</big></p>
 
-A minimal static site generator for Markdown documentation, in the spirit of mdBook but simpler and more flexible.
+<p align=center><img align=center src="docs/logo.svg" width=150></p>
 
 - Any folder structure: every `.md` file becomes a page, every other file is copied.
 - GitHub Flavored Markdown with alerts, math, footnotes, task lists and any HTML.
@@ -11,7 +11,7 @@ A minimal static site generator for Markdown documentation, in the spirit of mdB
 
 ## Usage
 
-Install microbook:
+Install Microbook:
 
 ```bash
 npm install -g microbook
@@ -29,4 +29,4 @@ microbook serve [source] [--out _site] [--port 3000]
 
 The output folder can also be set with the `MICROBOOK_OUT` environment variable, and the port with `PORT`.
 
-The [documentation](docs/README.md) is itself a microbook site that demonstrates every feature. To work on microbook, clone the repository, run `npm install`, and view the documentation with `npm run serve`.
+The [documentation](docs/README.md) is itself a Microbook site that demonstrates every feature. To work on Microbook, clone the repository, run `npm install`, and view the documentation with `npm run serve`.

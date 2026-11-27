@@ -2,7 +2,7 @@
 lang: ru
 ---
 
-<title>microbook</title>
+<title>Microbook</title>
 <meta name="description" content="Минималистичный генератор статических сайтов для документации.">
 <link rel="stylesheet" href="../custom.css">
 
