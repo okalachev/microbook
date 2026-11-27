@@ -15,6 +15,7 @@
   "files": [
     "src/build.js",
     "src/cli.js",
+    "src/errors.js",
     "src/markdown.js",
     "src/serve.js",
     "assets/style.css",

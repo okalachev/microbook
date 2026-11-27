@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render, escape } from './markdown.js';
+import { UserError } from './errors.js';
 
 const posix = path.posix;
 const assets = path.join(import.meta.dirname, '..', 'assets');
@@ -23,14 +24,14 @@ export function build(src, out, { base } = {}) {
   out = path.resolve(out);
   const realSrc = fs.realpathSync.native(src);
   const realOut = realpath(out);
-  if (within(realOut, realSrc)) throw new Error('Output directory must not contain the source');
+  if (within(realOut, realSrc)) throw new UserError('Output directory must not contain the source');
   const existing = fs.lstatSync(out, { throwIfNoEntry: false });
   if (existing) {
-    if (!existing.isDirectory()) throw new Error('Output must be a directory, not a file or symbolic link');
+    if (!existing.isDirectory()) throw new UserError('Output must be a directory, not a file or symbolic link');
     const marker = path.join(out, MARKER);
     const marked = fs.lstatSync(marker, { throwIfNoEntry: false })?.isFile();
     if (fs.readdirSync(out).length && !marked) {
-      throw new Error(`Output directory is not empty and has no ${MARKER} marker; choose an empty directory or move its contents`);
+      throw new UserError(`Output directory is not empty and has no ${MARKER} marker; choose an empty directory or move its contents`);
     }
   }
 
@@ -284,4 +285,11 @@ const text = html => html.replace(/<[^>]*>/g, '')
   .replace(/&(lt|gt|quot|#39|amp);/g, (_, e) => ({ lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' })[e]).trim();
 const decode = s => { try { return decodeURIComponent(s) } catch { return s } };
 const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
-const readJson = file => JSON.parse(read(file) ?? '{}');
+function readJson(file) {
+  const contents = read(file) ?? '{}';
+  try { return JSON.parse(contents) }
+  catch (error) {
+    if (error instanceof SyntaxError) throw new UserError(`Invalid JSON in ${file}: ${error.message}`);
+    throw error;
+  }
+}

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { build, within } from './build.js';
+import { reportError, UserError } from './errors.js';
 
 const types = {
   html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json',
@@ -18,21 +19,24 @@ const reloader = build => `<script>setInterval(() => fetch("/.microbook-build").
   .then(b => b !== "${build}" && location.reload(), () => {}), 1000)</script>`;
 
 export function serve(src, out, port) {
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new UserError('Port must be an integer between 0 and 65535');
   out = path.resolve(out);
   build(src, out, { base: '/' });
   let number = 1;
   const rebuild = () => {
-    try { build(src, out, { base: '/' }); number++ } catch (e) { console.error(e) }
+    try { build(src, out, { base: '/' }); number++ } catch (e) { if (!reportError(e)) console.error(e) }
   };
 
   const ignored = path.relative(fs.realpathSync.native(src), fs.realpathSync.native(out));
   let timer;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(rebuild, 100) };
-  fs.watch(src, { recursive: true }, (event, file) => {
+  const sourceWatcher = fs.watch(src, { recursive: true }, (event, file) => {
     if (file && (file === ignored || file.startsWith(ignored + path.sep) || /(^|[/\\])(\.git|node_modules)([/\\]|$)/.test(file))) return;
     schedule();
   });
-  fs.watch(path.join(import.meta.dirname, '..', 'assets'), schedule); // microbook's own CSS and JS
+  let assetsWatcher;
+  try { assetsWatcher = fs.watch(path.join(import.meta.dirname, '..', 'assets'), schedule) }
+  catch (error) { sourceWatcher.close(); throw error }
 
   const server = http.createServer((req, res) => {
     let rawPath, pathname;
@@ -67,6 +71,17 @@ export function serve(src, out, port) {
       res.writeHead(500).end();
     }
   });
+  const fail = error => {
+    if (!reportError(error)) console.error(error);
+    clearTimeout(timer);
+    sourceWatcher.close();
+    assetsWatcher.close();
+    if (server.listening) server.close();
+    process.exitCode = 1;
+  };
+  sourceWatcher.on('error', fail);
+  assetsWatcher.on('error', fail);
+  server.on('error', fail);
   server.listen(port, () => console.log(`Serving on http://localhost:${server.address().port}`));
 }
 

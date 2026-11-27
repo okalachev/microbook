@@ -43,6 +43,53 @@ test('npm package includes the renderer imported by the CLI', t => {
   assert.equal(result.status, 0, result.stderr);
   const files = JSON.parse(result.stdout)[0].files.map(file => file.path);
   assert.ok(files.includes('src/markdown.js'));
+  assert.ok(files.includes('src/errors.js'));
+});
+
+test('expected command errors are concise and return a non-zero status', t => {
+  const { dir, src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('book.json', '{');
+  const cases = [
+    { args: ['build', src, '--out', out], message: /Invalid JSON in .*book\.json/ },
+    { args: ['build', path.join(dir, 'missing'), '--out', out], message: /ENOENT/ },
+    { args: ['build', '--unknown'], message: /unknown/i },
+    { args: ['serve', src, '--port', 'not-a-port'], message: /Port must be an integer/ },
+    { args: ['build', src, '--out', src], message: /Output directory must not contain the source/ },
+  ];
+  for (const { args, message } of cases) {
+    const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /^Error: /);
+    assert.match(result.stderr, message);
+    assert.doesNotMatch(result.stderr, /^\s+at /m);
+  }
+});
+
+test('a busy port is reported without a stack trace and serve exits', async t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  const server = http.createServer();
+  server.listen(0);
+  await once(server, 'listening');
+  try {
+    const result = spawnSync(process.execPath, [cli, 'serve', src, '--out', out, '--port', String(server.address().port)], { encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /^Error: .*EADDRINUSE/m);
+    assert.doesNotMatch(result.stderr, /^\s+at /m);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('output collisions are reported without a stack trace', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('microbook', 'source file');
+  const result = spawnSync(process.execPath, [cli, 'build', src, '--out', out], { encoding: 'utf8' });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /^Error: .*microbook/m);
+  assert.doesNotMatch(result.stderr, /^\s+at /m);
 });
 
 test('help for build and serve does not build or delete output', t => {
@@ -280,8 +327,9 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.equal((await request(port, '/.well-known/token')).body, 'updated');
 
     put('book.json', '{');
-    for (let i = 0; i < 100 && !stderr.includes('SyntaxError'); i++) await new Promise(resolve => setTimeout(resolve, 50));
-    assert.match(stderr, /SyntaxError/);
+    for (let i = 0; i < 100 && !stderr.includes('Invalid JSON in'); i++) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.match(stderr, /Error: Invalid JSON in .*book\.json/);
+    assert.doesNotMatch(stderr, /^\s+at /m);
     assert.equal((await request(port, '/.microbook-build')).body, nestedBuild);
     put('book.json', '{}');
     let recovered = nestedBuild;
