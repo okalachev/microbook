@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 139.35 102.409">
+  <defs>
+    <style>
+      .cls-1{fill:#ef5c4b}
+      .cls-2{fill:#263757}
+      .cls-3{fill:#ffe2b8}
+      .cls-4{fill:none;stroke:#263757;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+      .cls-5{fill:none;stroke:#b3d5cc;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      .cls-6{fill:none;stroke:#263757;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+      .cls-7{fill:#609eb9}
+    </style>
+  </defs>
+  <title>_logo.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g>
+      <polygon points="0,69.059 51,54.059 138,69.059 90,88.059" class="cls-1"/>
+      <polygon points="1,71.059 91,89.059 91,101.059 1,85.059" class="cls-2"/>
+      <polygon points="91,89.059 138,70.059 137,83.059 91,101.059" class="cls-3"/>
+      <line x1="91" y1="101.059" x2="138" y2="83.059" class="cls-4"/>
+      <line x1="7" y1="77.059" x2="70" y2="89.059" class="cls-5"/>
+      <path d="M62 48.059 L65 62.059 L56 65.059 M65 62.059 L74 65.059 M80 47.059 L83 64.059 L75 67.059 M83 64.059 L92 67.059" class="cls-6"/>
+      <path d="M10 21.059 L52 34.059 C58 32.725 63.333 26.392 68 15.059 C71.333 4.392 77.667 -0.608 87 0.059 C96.333 0.725 102 5.059 104 13.059 L117 16.059 L104 21.059 C98.667 36.392 90.667 47.059 80 53.059 C66.667 57.725 53.667 56.392 41 49.059 Z" class="cls-7"/>
+      <path d="M20 17.059 L70 31.059 C65.333 42.392 58.333 47.725 49 47.059 C38.333 44.392 28.667 34.392 20 17.059 Z" class="cls-1"/>
+      <path d="M39 35.059 L67 33.059 C63.667 39.725 58.667 44.725 52 48.059 Z" class="cls-2"/>
+      <circle cx="95" cy="9.059" r="2.4" class="cls-2"/>
+      <circle cx="73" cy="29.059" r="0.95" class="cls-2"/>
+      <circle cx="76.1" cy="29.059" r="0.95" class="cls-2"/>
+      <circle cx="79.2" cy="29.059" r="0.95" class="cls-2"/>
+      <circle cx="82.3" cy="29.059" r="0.95" class="cls-2"/>
+      <circle cx="85.4" cy="29.059" r="0.95" class="cls-2"/>
+      <circle cx="73" cy="32.059" r="0.95" class="cls-2"/>
+      <circle cx="76.1" cy="32.059" r="0.95" class="cls-2"/>
+      <circle cx="79.2" cy="32.059" r="0.95" class="cls-2"/>
+      <circle cx="82.3" cy="32.059" r="0.95" class="cls-2"/>
+      <circle cx="73" cy="35.059" r="0.95" class="cls-2"/>
+      <circle cx="76.1" cy="35.059" r="0.95" class="cls-2"/>
+      <circle cx="79.2" cy="35.059" r="0.95" class="cls-2"/>
+    </g>
+    <g>
+    </g>
+  </g>
+</svg>
