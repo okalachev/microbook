@@ -44,7 +44,7 @@ export function build(src, out, { base } = {}) {
     }
   }
   if (!pages.has('404.html')) {
-    pages.set('404.html', { file: '404.md', dir: '', out: '404.html', data: {}, head: [], html: '<h1>404</h1>\n<p><a href="/">⌂</a></p>\n' });
+    pages.set('404.html', { file: '404.md', dir: '', out: '404.html', data: {}, head: [], html: '<h1>404</h1>' });
   }
   const outputs = new Set([...copies, ...pages.keys(), ...url ? ['sitemap.xml'] : []]);
 
