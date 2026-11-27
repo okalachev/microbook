@@ -149,7 +149,7 @@ export function build(src, out, { base } = {}) {
         `<script src="${href('microbook/script.js', page)}"></script>`,
       ].filter(Boolean).join('\n'),
       search: url ? url.replace(/^\w+:\/\/|\/$/g, '') : '',
-      header: top, aside, main, footer: bottom,
+      header: top, aside, main, page: posix.basename(page.file).replace(/\.md$/i, ''), footer: bottom,
     });
     fs.mkdirSync(path.join(out, page.dir), { recursive: true });
     fs.writeFileSync(path.join(out, page.out), html);
@@ -173,7 +173,7 @@ export function build(src, out, { base } = {}) {
   console.log(`Built ${pages.size} pages, copied ${copies.length} files to ${path.relative('.', out) || '.'} in ${Date.now() - started} ms`);
 }
 
-const template = ({ lang, title, head, search, header, aside, main, footer }) => `<!doctype html>
+const template = ({ lang, title, head, search, header, aside, main, page, footer }) => `<!doctype html>
 <html${lang ? ` lang="${escape(lang)}"` : ''}>
 <head>
 <meta charset="utf-8">
@@ -186,7 +186,7 @@ ${header ? `<header>\n${header}\n</header>\n` : ''}${aside ? `<aside>\n${aside}\
 ${aside ? `<li><button type="button" data-action="sidebar" aria-label="Sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></li>\n` : ''}<li><search><form action="https://www.google.com/search"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" name="q" aria-label="Search"></label><input type="hidden" name="as_sitesearch" value="${escape(search)}"></form></search></li>
 <li><button type="button" data-action="theme" aria-label="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></li>
 </menu>
-<main>
+<main data-page="${escape(page)}">
 ${main.trim()}
 </main>
 ${footer ? `<footer>\n${footer}\n</footer>\n` : ''}</body>
