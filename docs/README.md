@@ -2,7 +2,7 @@
 
 <img class=logo src="logo.svg" width=150>
 
-Microbook turns a folder of Markdown files into a static website. Every `.md` file becomes an `.html` page, and every other file is copied as is. The folder structure is kept, and no particular structure is required.
+Microbook turns a folder of Markdown files into a static website. <nobr>Every `.md`file</nobr> becomes <nobr>an `.html` page</nobr>, and every other file is copied as is. The folder structure is kept, and no particular structure is required.
 
 ## What is supported
 
