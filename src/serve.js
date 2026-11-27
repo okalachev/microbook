@@ -25,11 +25,11 @@ export function serve(src, out, port) {
     try { build(src, out, { base: '/' }); number++ } catch (e) { console.error(e) }
   };
 
-  const ignored = path.relative(path.resolve(src), path.resolve(out));
+  const ignored = path.relative(fs.realpathSync.native(src), fs.realpathSync.native(out));
   let timer;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(rebuild, 100) };
   fs.watch(src, { recursive: true }, (event, file) => {
-    if (file && (file === ignored || file.startsWith(ignored + path.sep) || /(^|[/\\])(\.|node_modules)/.test(file))) return;
+    if (file && (file === ignored || file.startsWith(ignored + path.sep) || /(^|[/\\])(\.git|node_modules)([/\\]|$)/.test(file))) return;
     schedule();
   });
   fs.watch(path.join(import.meta.dirname, '..', 'assets'), schedule); // microbook's own CSS and JS

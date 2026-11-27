@@ -182,6 +182,7 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
   const { dir, src, out, put } = fixture(t);
   put('README.md', '# Home');
   put('папка/README.md', '# Folder');
+  put('.well-known/token', 'before');
   const privateDir = path.join(dir, 'output-private');
   fs.mkdirSync(privateDir);
   fs.writeFileSync(path.join(privateDir, 'sample.txt'), 'private');
@@ -217,17 +218,35 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.notEqual(after, before);
     assert.match((await request(port, '/')).body, /Updated/);
 
+    put('.nojekyll', 'enabled');
+    let dotfileBuild = after;
+    for (let i = 0; i < 100 && dotfileBuild === after; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      dotfileBuild = (await request(port, '/.microbook-build')).body;
+    }
+    assert.notEqual(dotfileBuild, after);
+    assert.equal((await request(port, '/.nojekyll')).body, 'enabled');
+
+    put('.well-known/token', 'updated');
+    let nestedBuild = dotfileBuild;
+    for (let i = 0; i < 100 && nestedBuild === dotfileBuild; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      nestedBuild = (await request(port, '/.microbook-build')).body;
+    }
+    assert.notEqual(nestedBuild, dotfileBuild);
+    assert.equal((await request(port, '/.well-known/token')).body, 'updated');
+
     put('book.json', '{');
     for (let i = 0; i < 100 && !stderr.includes('SyntaxError'); i++) await new Promise(resolve => setTimeout(resolve, 50));
     assert.match(stderr, /SyntaxError/);
-    assert.equal((await request(port, '/.microbook-build')).body, after);
+    assert.equal((await request(port, '/.microbook-build')).body, nestedBuild);
     put('book.json', '{}');
-    let recovered = after;
-    for (let i = 0; i < 100 && recovered === after; i++) {
+    let recovered = nestedBuild;
+    for (let i = 0; i < 100 && recovered === nestedBuild; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
       recovered = (await request(port, '/.microbook-build')).body;
     }
-    assert.notEqual(recovered, after);
+    assert.notEqual(recovered, nestedBuild);
   } finally {
     if (child.exitCode === null && child.signalCode === null) {
       child.kill();
