@@ -1,8 +1,8 @@
+<big class=center>**Microbook** — a minimalist static site generator.</big>
 
-microbook turns a folder of Markdown files into a static website. Every `.md` file becomes an `.html` page, and every other file is copied as is. The folder structure is kept, and no particular structure is required.
+<img class=logo src="logo.svg" width=150>
 
-
-This documentation is itself a microbook site and shows every feature in action. Its sources are in the `docs/` folder of the repository. This index page is rendered from `README.md`.
+Microbook turns a folder of Markdown files into a static website. Every `.md` file becomes an `.html` page, and every other file is copied as is. The folder structure is kept, and no particular structure is required.
 
 ## What is supported
 
@@ -17,7 +17,7 @@ This documentation is itself a microbook site and shows every feature in action.
 
 ## Usage
 
-Install microbook:
+Install Microbook:
 
 ```bash
 npm install -g microbook

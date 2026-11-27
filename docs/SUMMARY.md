@@ -6,7 +6,7 @@ lang: en
 <meta name="description" content="A minimal static site generator for documentation.">
 <link rel="stylesheet" href="custom.css">
 
-# [microbook](README.md)
+# [About](README.md)
 
 1. [Writing pages](guide/README.md)
    1. [Markdown](guide/markdown.md)
@@ -32,4 +32,4 @@ lang: en
 
 ---
 
-You are reading `SUMMARY.md`: this sidebar can hold any valid Markdown, like this very paragraph.
+<small>You are reading `SUMMARY.md`: this sidebar can hold any valid Markdown, like this very paragraph.</small>
