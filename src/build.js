@@ -11,18 +11,25 @@ const katex = path.dirname(fileURLToPath(import.meta.resolve('katex'))); // wher
 const PARTS = /^(summary|header|footer)\.md$/i; // inherited by all pages in the directory and below
 const INDEX = /^(index|readme)\.md$/i;
 
+export function within(dir, file) {
+  const rel = path.relative(dir, file);
+  return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
+}
+
 export function build(src, out, { base } = {}) {
   const started = Date.now();
   src = path.resolve(src);
   out = path.resolve(out);
-  if (src === out || src.startsWith(out + path.sep)) throw new Error('Output directory must not contain the source');
+  const realSrc = fs.realpathSync.native(src);
+  const realOut = realpath(out);
+  if (within(realOut, realSrc)) throw new Error('Output directory must not contain the source');
 
   const config = readJson(path.join(src, 'book.json'));
   const cname = read(path.join(src, 'CNAME'))?.trim().split(/\s/)[0];
   const url = config.url ?? (cname && `https://${cname}/`);
   base ??= url ? new URL(url).pathname.replace(/\/?$/, '/') : '/';
-  const outRel = path.relative(src, out).split(path.sep).join('/');
-  const files = walk(src, '', f => f === 'book.json' || f === outRel);
+  const outRels = [path.relative(src, out), path.relative(realSrc, realOut)].map(f => f.split(path.sep).join('/'));
+  const files = walk(src, '', f => f === 'book.json' || outRels.includes(f));
   const warnings = new Set();
   const warn = message => warnings.add(message);
 
@@ -67,32 +74,37 @@ export function build(src, out, { base } = {}) {
   function href(file, page) {
     const dir = file === 'index.html' || file.endsWith('/index.html');
     const target = dir ? file.slice(0, -'index.html'.length) : file;
-    if (page.out === '404.html') return encodeURI(base + target);
+    if (page.out === '404.html') return base + encodePath(target);
     const rel = posix.relative(posix.dirname(page.out), dir ? target || '.' : target);
-    return encodeURI(dir ? (rel ? rel + '/' : './') : rel);
+    return encodePath(dir ? (rel ? rel + '/' : './') : rel);
   }
 
   // Rewrite href/src/srcset/poster of every tag written in `from` directory for the given page
   function rewrite(html, from, page, where) {
-    return html.replace(/<[a-z][\w-]*\b[^>]*>/gi, tag => {
+    return html.replace(/<!--[\s\S]*?-->|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>)|<[a-z][\w-]*\b[^>]*>/gi,
+      (tag, script, content, close) => script ? rewriteTag(script) + content + close : tag.startsWith('<!--') ? tag : rewriteTag(tag));
+
+    function rewriteTag(tag) {
       let current = false;
-      tag = tag.replace(/(\s(?:href|src|srcset|poster)\s*=\s*)(["'])(.*?)\2/gis, (_, attr, quote, value) => {
+      tag = tag.replace(/(\s(?:href|src|srcset|poster)\s*=\s*)(?:(["'])(.*?)\2|([^\s"'=<>`]+))/gis, (_, attr, quote, quoted, unquoted) => {
+        let value = quote ? quoted : unquoted;
         if (/srcset/i.test(attr)) value = value.replace(/(^|,)(\s*)(\S+)/g, (_, comma, space, url) => comma + space + resolve(url).url);
         else {
           const target = resolve(value);
           value = target.url;
           current ||= /href/i.test(attr) && target.file === page.out && !target.hash;
         }
-        return attr + quote + value + quote;
+        return attr + (quote ?? '') + value + (quote ?? '');
       });
       return current && /^<a\b/i.test(tag) ? tag.replace(/^<a\b/i, '<a aria-current="page"') : tag;
-    });
+    }
 
     function resolve(url) {
       if (!url || /^([a-z][\w+.-]*:|\/\/)/i.test(url)) return { url };
       const [, pathname, query = '', hash = ''] = url.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);
       if (!pathname) return { url, file: page.out, hash: check(page.out, hash, where === page.file) };
-      let file = posix.normalize(pathname.startsWith('/') ? pathname.slice(1) : posix.join(from, decode(pathname)));
+      const decoded = decode(pathname);
+      let file = posix.normalize(decoded.startsWith('/') ? decoded.slice(1) : posix.join(from, decoded));
       file = file.replace(/^\.\/?$/, '').replace(/\/$/, '');
       file = links.get(file) ?? (outputs.has(file) ? file : outputs.has(posix.join(file, 'index.html')) ? posix.join(file, 'index.html') : null);
       if (!file) return warn(`${where}: broken link ${url}`), { url };
@@ -153,7 +165,10 @@ export function build(src, out, { base } = {}) {
     });
     fs.mkdirSync(path.join(out, page.dir), { recursive: true });
     fs.writeFileSync(path.join(out, page.out), html);
-    if (page.out !== '404.html' && !/<meta\b[^>]*name=["']?robots[^>]*noindex/i.test(user.join(''))) sitemap.push(page.out);
+    const noindex = user.some(tag => /^<meta\b/i.test(tag)
+      && /\sname\s*=\s*(?:"robots"|'robots'|robots(?=[\s/>]))/i.test(tag)
+      && /\scontent\s*=\s*(?:"[^"]*\bnoindex\b[^"]*"|'[^']*\bnoindex\b[^']*'|[^\s>]*\bnoindex\b)/i.test(tag));
+    if (page.out !== '404.html' && !noindex) sitemap.push(page.out);
   }
 
   // Assets, sitemap, report
@@ -163,7 +178,7 @@ export function build(src, out, { base } = {}) {
     fs.cpSync(path.join(katex, 'fonts'), path.join(out, 'microbook', 'katex', 'fonts'), { recursive: true, filter: f => !/\.(woff|ttf)$/.test(f) });
   }
   if (url) {
-    const loc = file => escape(new URL(encodeURI(file.replace(/(^|\/)index\.html$/, '$1')), url.replace(/\/?$/, '/')).href);
+    const loc = file => escape(new URL(encodePath(file.replace(/(^|\/)index\.html$/, '$1')), url.replace(/\/?$/, '/')).href);
     fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + sitemap.map(loc).sort().map(loc => `<url><loc>${loc}</loc></url>\n`).join('') + '</urlset>\n');
   } else {
@@ -197,7 +212,8 @@ ${footer ? `<footer>\n${footer}\n</footer>\n` : ''}</body>
 function extractHead(html) {
   const head = [];
   let title;
-  html = html.replace(/<title>([\s\S]*?)<\/title>\s*|<(?:meta|link)\b[^>]*>\s*|<style\b[\s\S]*?<\/style>\s*/gi, (tag, text) => {
+  html = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<title>([\s\S]*?)<\/title>\s*|<(?:meta|link)\b[^>]*>\s*|<style\b[\s\S]*?<\/style>\s*/gi, (tag, text) => {
+    if (/^<!--|^<script\b/i.test(tag)) return tag;
     if (text === undefined) head.push(tag.trim());
     else title = text.trim();
     return '';
@@ -207,8 +223,10 @@ function extractHead(html) {
 
 // Adds GitHub-style ids to headings (Markdown and HTML alike) and makes each heading a link to itself
 function anchors(html) {
-  const ids = new Set([...html.matchAll(/\sid=["']([^"']+)["']/gi)].map(m => m[1]));
-  html = html.replace(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, (_, n, attrs, inner) => {
+  const content = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  const ids = new Set([...content.matchAll(/\sid=["']([^"']+)["']/gi)].map(m => m[1]));
+  html = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, (tag, n, attrs, inner) => {
+    if (!n) return tag;
     let id = attrs.match(/\sid=["']([^"']+)["']/i)?.[1];
     if (!id) {
       const slug = text(inner).toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '').replace(/ /g, '-') || 'section';
@@ -235,11 +253,21 @@ function frontMatter(text) {
 function walk(dir, rel, skip) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const file = rel ? `${rel}/${entry.name}` : entry.name;
-    if (entry.name.startsWith('.') || entry.name === 'node_modules' || skip(file)) return [];
+    if (entry.name === '.git' || entry.name === 'node_modules' || skip(file)) return [];
     return entry.isDirectory() ? walk(path.join(dir, entry.name), file, skip) : [file];
   });
 }
 
+function realpath(file) {
+  const suffix = [];
+  while (!fs.existsSync(file)) {
+    suffix.unshift(path.basename(file));
+    file = path.dirname(file);
+  }
+  return path.join(fs.realpathSync.native(file), ...suffix);
+}
+
+const encodePath = file => file.split('/').map(part => encodeURIComponent(part).replace(/'/g, '%27')).join('/');
 const text = html => html.replace(/<[^>]*>/g, '')
   .replace(/&(lt|gt|quot|#39|amp);/g, (_, e) => ({ lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' })[e]).trim();
 const decode = s => { try { return decodeURIComponent(s) } catch { return s } };

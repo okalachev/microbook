@@ -16,8 +16,8 @@ const { values, positionals } = parseArgs({
 });
 const [command, src = '.'] = positionals;
 
-if (command === 'build') build(src, values.out);
-else if (command === 'serve') serve(src, values.out, Number(values.port));
+if (!values.help && command === 'build') build(src, values.out);
+else if (!values.help && command === 'serve') serve(src, values.out, Number(values.port));
 else {
   console.log(`Usage:
   microbook build [source] [--out dir]                 build the site (default: . → _site)

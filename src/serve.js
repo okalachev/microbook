@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { build } from './build.js';
+import { build, within } from './build.js';
 
 const types = {
   html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json',
@@ -19,12 +19,11 @@ const reloader = build => `<script>setInterval(() => fetch("/.microbook-build").
 
 export function serve(src, out, port) {
   out = path.resolve(out);
-  let number = 0;
+  build(src, out, { base: '/' });
+  let number = 1;
   const rebuild = () => {
-    try { build(src, out, { base: '/' }) } catch (e) { console.error(e) }
-    number++;
+    try { build(src, out, { base: '/' }); number++ } catch (e) { console.error(e) }
   };
-  rebuild();
 
   const ignored = path.relative(path.resolve(src), path.resolve(out));
   let timer;
@@ -35,24 +34,40 @@ export function serve(src, out, port) {
   });
   fs.watch(path.join(import.meta.dirname, '..', 'assets'), schedule); // microbook's own CSS and JS
 
-  http.createServer((req, res) => {
-    const { pathname } = new URL(req.url, 'http://localhost');
-    if (pathname === '/.microbook-build') return res.writeHead(200, { 'cache-control': 'no-store' }).end(String(number));
-    let file = path.join(out, decodeURIComponent(pathname));
-    if (!file.startsWith(out)) return res.writeHead(403).end();
-    if (fs.statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
-      if (!pathname.endsWith('/')) return res.writeHead(301, { location: pathname + '/' }).end();
-      file = path.join(file, 'index.html');
+  const server = http.createServer((req, res) => {
+    let rawPath, pathname;
+    try { rawPath = new URL(req.url, 'http://localhost').pathname; pathname = decodeURIComponent(rawPath) }
+    catch (e) {
+      if (e instanceof URIError || e instanceof TypeError) return res.writeHead(400).end();
+      throw e;
     }
-    let status = 200;
-    if (!fs.existsSync(file)) [status, file] = [404, path.join(out, '404.html')];
-    const type = types[path.extname(file).slice(1).toLowerCase()] ?? 'application/octet-stream';
-    let body = read(file);
-    if (!body) return res.writeHead(404).end(); // the site is being rebuilt right now
-    if (type === 'text/html') body = body.toString().replace('</body>', reloader(number) + '\n</body>');
-    res.writeHead(status, { 'content-type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''), 'cache-control': 'no-store' });
-    res.end(body);
-  }).listen(port, () => console.log(`Serving on http://localhost:${port}`));
+    if (pathname.includes('\0')) return res.writeHead(400).end();
+    if (pathname === '/.microbook-build') return res.writeHead(200, { 'cache-control': 'no-store' }).end(String(number));
+    try {
+      let file = path.resolve(out, '.' + pathname);
+      if (!within(out, file)) return res.writeHead(403).end();
+      if (fs.statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
+        if (!pathname.endsWith('/')) return res.writeHead(301, { location: rawPath + '/' }).end();
+        file = path.join(file, 'index.html');
+      }
+      let status = 200;
+      if (!fs.existsSync(file)) [status, file] = [404, path.join(out, '404.html')];
+      if (!fs.existsSync(file)) return res.writeHead(404).end();
+      const realFile = fs.realpathSync.native(file);
+      if (!within(fs.realpathSync.native(out), realFile)) return res.writeHead(403).end();
+      const type = types[path.extname(file).slice(1).toLowerCase()] ?? 'application/octet-stream';
+      let body = read(realFile);
+      if (!body) return res.writeHead(404).end(); // the site is being rebuilt right now
+      if (type === 'text/html') body = body.toString().replace('</body>', reloader(number) + '\n</body>');
+      res.writeHead(status, { 'content-type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''), 'cache-control': 'no-store' });
+      res.end(body);
+    } catch (e) {
+      if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return res.writeHead(404).end();
+      console.error(e);
+      res.writeHead(500).end();
+    }
+  });
+  server.listen(port, () => console.log(`Serving on http://localhost:${server.address().port}`));
 }
 
 const read = file => { try { return fs.readFileSync(file) } catch {} };

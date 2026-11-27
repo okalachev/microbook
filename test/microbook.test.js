@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from '../src/build.js';
+
+const cli = fileURLToPath(new URL('../src/cli.js', import.meta.url));
+
+function fixture(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'microbook-test-'));
+  const src = path.join(dir, 'source');
+  const out = path.join(dir, 'output');
+  fs.mkdirSync(src);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const put = (file, content) => {
+    const target = path.join(src, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  };
+  return { dir, src, out, put };
+}
+
+function request(port, url) {
+  return new Promise((resolve, reject) => {
+    http.get({ host: '127.0.0.1', port, path: url }, res => {
+      let body = '';
+      res.on('data', chunk => body += chunk);
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    }).on('error', reject);
+  });
+}
+
+test('npm package includes the renderer imported by the CLI', t => {
+  const npm = process.env.npm_execpath;
+  if (!npm?.endsWith('npm-cli.js')) return t.skip('run via npm test');
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const result = spawnSync(process.execPath, [npm, 'pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const files = JSON.parse(result.stdout)[0].files.map(file => file.path);
+  assert.ok(files.includes('src/markdown.js'));
+});
+
+test('help for build and serve does not build or delete output', t => {
+  const { src, put } = fixture(t);
+  put('README.md', '# Home');
+  put('_site/keep.txt', 'keep');
+  for (const command of ['build', 'serve']) {
+    const result = spawnSync(process.execPath, [cli, command, '--help', '--out', '_site'], { cwd: src, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Usage:/);
+    assert.equal(fs.readFileSync(path.join(src, '_site/keep.txt'), 'utf8'), 'keep');
+  }
+});
+
+test('output aliases cannot delete the source or its ancestors', t => {
+  const { dir, src, put } = fixture(t);
+  put('README.md', '# Home');
+  const alias = path.join(dir, 'alias');
+  fs.symlinkSync(dir, alias, process.platform === 'win32' ? 'junction' : 'dir');
+
+  for (const out of [src, dir, path.join(alias, 'source'), alias]) {
+    assert.throws(() => build(src, out), /Output directory must not contain the source/);
+    assert.equal(fs.readFileSync(path.join(src, 'README.md'), 'utf8'), '# Home');
+  }
+});
+
+test('output paths with different case cannot delete the source on case-insensitive filesystems', t => {
+  const { dir } = fixture(t);
+  const src = path.join(dir, 'CaseSource');
+  const out = path.join(dir, 'casesource');
+  fs.mkdirSync(src);
+  fs.writeFileSync(path.join(src, 'README.md'), '# Home');
+  if (!fs.existsSync(out)) return t.skip('filesystem is case-sensitive');
+  assert.throws(() => build(src, out), /Output directory must not contain the source/);
+  assert.equal(fs.readFileSync(path.join(src, 'README.md'), 'utf8'), '# Home');
+  fs.mkdirSync(path.join(src, 'chapter'));
+  fs.writeFileSync(path.join(src, 'chapter/README.md'), '# Chapter');
+  assert.throws(() => build(path.join(src, 'chapter'), out), /Output directory must not contain the source/);
+  build(src, path.join(out, 'site'));
+  build(src, path.join(out, 'site'));
+  assert.match(fs.readFileSync(path.join(src, 'site/index.html'), 'utf8'), /Home/);
+});
+
+test('a nested output reached through an alias can be rebuilt', t => {
+  const { dir, src, put } = fixture(t);
+  put('README.md', '# Home');
+  const alias = path.join(dir, 'alias');
+  fs.symlinkSync(src, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  const out = path.join(alias, 'site');
+  build(src, out);
+  build(src, out);
+  assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
+});
+
+test('dotfiles and dot-directories are copied except .git and node_modules', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('.nojekyll', '');
+  put('.env', 'EXAMPLE=not-a-secret');
+  put('.well-known/acme-challenge/token', 'verification');
+  put('.git/config', 'git data');
+  put('nested/node_modules/package/index.js', 'dependency');
+
+  build(src, out);
+
+  assert.ok(fs.existsSync(path.join(out, '.nojekyll')));
+  assert.equal(fs.readFileSync(path.join(out, '.env'), 'utf8'), 'EXAMPLE=not-a-secret');
+  assert.equal(fs.readFileSync(path.join(out, '.well-known/acme-challenge/token'), 'utf8'), 'verification');
+  assert.ok(!fs.existsSync(path.join(out, '.git')));
+  assert.ok(!fs.existsSync(path.join(out, 'nested/node_modules')));
+});
+
+test('links, scripts and robots metadata survive rendering', t => {
+  const { src, out, put } = fixture(t);
+  put('book.json', JSON.stringify({ url: 'https://example.test/%D0%BF/' }));
+  put('README.md', `# Home
+
+[Unicode](/папка/страница.md)
+
+<a href=other.md>Other</a>
+
+<img src=missing.png>
+
+[Hash](hash%23name.md)
+
+<script>
+const html = '<a href="other.md">Other</a><link rel="stylesheet" href="custom.css">';
+const heading = '<h2 id="real">Script heading</h2>';
+</script>
+
+## Real
+`);
+  put('папка/страница.md', '# Page');
+  put('other.md', '# Other');
+  put('hash#name.md', '# Hash');
+  put('noindex.md', '<meta content="noindex" name="robots">\n\n# Hidden');
+  put('normal.md', '<meta name="robots" content="index, follow" data-hint="noindex">\n\n# Visible');
+  put('404.md', '# Not found\n\n[Home](README.md)');
+  put('custom.css', 'body {}');
+
+  const warnings = [];
+  const warn = console.warn;
+  try {
+    console.warn = message => warnings.push(message);
+    build(src, out);
+  } finally {
+    console.warn = warn;
+  }
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  const sitemap = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
+  assert.match(html, /href="%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0\/%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0\.html"/);
+  assert.match(html, /href=other\.html/);
+  assert.match(html, /href="hash%23name\.html"/);
+  assert.ok(html.includes(`const html = '<a href="other.md">Other</a><link rel="stylesheet" href="custom.css">';`));
+  assert.ok(html.includes(`const heading = '<h2 id="real">Script heading</h2>';`));
+  assert.match(html, /<h2 id="real"><a href="#real">Real<\/a><\/h2>/);
+  assert.ok(!html.slice(0, html.indexOf('</head>')).includes('href="custom.css"'));
+  assert.ok(warnings.some(warning => warning.includes('broken link missing.png')));
+  assert.ok(!warnings.some(warning => warning.includes('страница.md') || warning.includes('%D1%81')));
+  assert.ok(!sitemap.includes('noindex.html'));
+  assert.ok(sitemap.includes('normal.html'));
+  assert.ok(sitemap.includes('hash%23name.html'));
+  assert.match(fs.readFileSync(path.join(out, '404.html'), 'utf8'), /href="\/%D0%BF\/">Home/);
+});
+
+test('serve does not start when its initial build fails', t => {
+  const { src, put } = fixture(t);
+  put('README.md', '# Home');
+  put('.env', 'private');
+  const result = spawnSync(process.execPath, [cli, 'serve', src, '--out', src, '--port', '0'], { encoding: 'utf8', timeout: 5000 });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Output directory must not contain the source/);
+  assert.doesNotMatch(result.stdout, /Serving on/);
+});
+
+test('serve rejects traversal and malformed paths without stopping', async t => {
+  const { dir, src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('папка/README.md', '# Folder');
+  const privateDir = path.join(dir, 'output-private');
+  fs.mkdirSync(privateDir);
+  fs.writeFileSync(path.join(privateDir, 'sample.txt'), 'private');
+  const child = spawn(process.execPath, [cli, 'serve', src, '--out', out, '--port', '0']);
+  let stdout = '', stderr = '';
+  child.stdout.on('data', chunk => stdout += chunk);
+  child.stderr.on('data', chunk => stderr += chunk);
+
+  try {
+    for (let i = 0; i < 100 && !stdout.includes('Serving on'); i++) {
+      if (child.exitCode !== null) throw new Error(stderr);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    const port = Number(stdout.match(/Serving on http:\/\/localhost:(\d+)/)?.[1]);
+    assert.ok(port, `server did not start: ${stderr}`);
+    fs.symlinkSync(privateDir, path.join(out, 'external'), process.platform === 'win32' ? 'junction' : 'dir');
+    assert.equal((await request(port, '/..%2foutput-private%2fsample.txt')).status, 403);
+    assert.equal((await request(port, '/external/sample.txt')).status, 403);
+    assert.equal((await request(port, '/invalid%zz')).status, 400);
+    assert.equal((await request(port, '/%00')).status, 400);
+    const redirect = await request(port, '/%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0');
+    assert.equal(redirect.status, 301);
+    assert.equal(redirect.headers.location, '/%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0/');
+    assert.equal((await request(port, '/')).status, 200);
+
+    const before = (await request(port, '/.microbook-build')).body;
+    put('README.md', '# Updated');
+    let after = before;
+    for (let i = 0; i < 100 && after === before; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      after = (await request(port, '/.microbook-build')).body;
+    }
+    assert.notEqual(after, before);
+    assert.match((await request(port, '/')).body, /Updated/);
+
+    put('book.json', '{');
+    for (let i = 0; i < 100 && !stderr.includes('SyntaxError'); i++) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.match(stderr, /SyntaxError/);
+    assert.equal((await request(port, '/.microbook-build')).body, after);
+    put('book.json', '{}');
+    let recovered = after;
+    for (let i = 0; i < 100 && recovered === after; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      recovered = (await request(port, '/.microbook-build')).body;
+    }
+    assert.notEqual(recovered, after);
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill();
+      await once(child, 'exit');
+    }
+  }
+});

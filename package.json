@@ -13,12 +13,18 @@
     "microbook": "src/cli.js"
   },
   "files": [
-    "src",
-    "assets"
+    "src/build.js",
+    "src/cli.js",
+    "src/markdown.js",
+    "src/serve.js",
+    "assets/style.css",
+    "assets/script.js",
+    "docs/logo.svg"
   ],
   "scripts": {
     "build": "node src/cli.js build docs",
-    "serve": "node src/cli.js serve docs"
+    "serve": "node src/cli.js serve docs",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20.11"
