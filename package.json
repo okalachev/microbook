@@ -18,8 +18,8 @@
     "src/errors.js",
     "src/markdown.js",
     "src/serve.js",
-    "assets/style.css",
-    "assets/script.js",
+    "assets/microbook.css",
+    "assets/microbook.js",
     "docs/logo.svg"
   ],
   "scripts": {

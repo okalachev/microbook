@@ -168,10 +168,10 @@ export function build(src, out, { base } = {}) {
       title: escape(text(title)),
       head: [
         '<meta name="generator" content="microbook">',
-        `<link rel="stylesheet" href="${href('microbook/style.css', page)}">`,
+        `<link rel="stylesheet" href="${href('microbook/microbook.css', page)}">`,
         usesMath && `<link rel="stylesheet" href="${href('microbook/katex/katex.min.css', page)}">`,
         ...user,
-        `<script src="${href('microbook/script.js', page)}"></script>`,
+        `<script src="${href('microbook/microbook.js', page)}"></script>`,
       ].filter(Boolean).join('\n'),
       search: url ? url.replace(/^\w+:\/\/|\/$/g, '') : '',
       header: top, aside, main, page: posix.basename(page.file).replace(/\.md$/i, ''), footer: bottom,

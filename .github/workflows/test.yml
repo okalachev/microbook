@@ -30,5 +30,6 @@ jobs:
           npm exec --no -- microbook --help
           npm exec --no -- microbook build "$GITHUB_WORKSPACE/docs" --out "$work/site"
           test -f "$work/site/index.html"
-          test -f "$work/site/microbook/style.css"
+          test -f "$work/site/microbook/microbook.css"
+          test -f "$work/site/microbook/microbook.js"
           grep -q '<html' "$work/site/index.html"
