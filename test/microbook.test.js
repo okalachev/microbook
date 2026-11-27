@@ -298,10 +298,11 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.equal(redirect.headers.location, '/%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0/');
     assert.equal((await request(port, '/')).status, 200);
 
+    const attempts = 300; // Node 20 on Linux polls recursive watches roughly every 5 seconds.
     const before = (await request(port, '/.microbook-build')).body;
     put('README.md', '# Updated');
     let after = before;
-    for (let i = 0; i < 100 && after === before; i++) {
+    for (let i = 0; i < attempts && after === before; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
       after = (await request(port, '/.microbook-build')).body;
     }
@@ -310,7 +311,7 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
 
     put('.nojekyll', 'enabled');
     let dotfileBuild = after;
-    for (let i = 0; i < 100 && dotfileBuild === after; i++) {
+    for (let i = 0; i < attempts && dotfileBuild === after; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
       dotfileBuild = (await request(port, '/.microbook-build')).body;
     }
@@ -319,7 +320,7 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
 
     put('.well-known/token', 'updated');
     let nestedBuild = dotfileBuild;
-    for (let i = 0; i < 100 && nestedBuild === dotfileBuild; i++) {
+    for (let i = 0; i < attempts && nestedBuild === dotfileBuild; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
       nestedBuild = (await request(port, '/.microbook-build')).body;
     }
@@ -327,13 +328,13 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.equal((await request(port, '/.well-known/token')).body, 'updated');
 
     put('book.json', '{');
-    for (let i = 0; i < 100 && !stderr.includes('Invalid JSON in'); i++) await new Promise(resolve => setTimeout(resolve, 50));
+    for (let i = 0; i < attempts && !stderr.includes('Invalid JSON in'); i++) await new Promise(resolve => setTimeout(resolve, 50));
     assert.match(stderr, /Error: Invalid JSON in .*book\.json/);
     assert.doesNotMatch(stderr, /^\s+at /m);
     assert.equal((await request(port, '/.microbook-build')).body, nestedBuild);
     put('book.json', '{}');
     let recovered = nestedBuild;
-    for (let i = 0; i < 100 && recovered === nestedBuild; i++) {
+    for (let i = 0; i < attempts && recovered === nestedBuild; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
       recovered = (await request(port, '/.microbook-build')).body;
     }
