@@ -38,26 +38,26 @@ An alert can contain several paragraphs, lists and code:
 
 ````markdown
 > [!WARNING]
-> Remove the propellers before connecting the battery.
+> Turn the camera off before changing lenses.
 >
-> 1. Remove the propellers.
-> 2. Connect the battery.
-> 3. Run the motor test:
+> 1. Press the lens release button.
+> 2. Remove the lens and cover the camera mount.
+> 3. Attach the other lens until it clicks.
 >
 > ```bash
-> make motor-test
+> exiftool -ExposureTime -FNumber photo.jpg
 > ```
 ````
 
 > [!WARNING]
-> Remove the propellers before connecting the battery.
+> Turn the camera off before changing lenses.
 >
-> 1. Remove the propellers.
-> 2. Connect the battery.
-> 3. Run the motor test:
+> 1. Press the lens release button.
+> 2. Remove the lens and cover the camera mount.
+> 3. Attach the other lens until it clicks.
 >
 > ```bash
-> make motor-test
+> exiftool -ExposureTime -FNumber photo.jpg
 > ```
 
 An ordinary quote stays a quote:

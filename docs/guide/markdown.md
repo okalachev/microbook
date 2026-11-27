@@ -7,13 +7,13 @@ microbook supports [GitHub Flavored Markdown](https://github.github.com/gfm/) an
 ```markdown
 Text can be *emphasized*, **strong**, ***both***, ~~struck through~~ or `code`.
 Raw HTML works as well: <mark>marked</mark>, <kbd>Ctrl</kbd> + <kbd>C</kbd>,
-H<sub>2</sub>O, x<sup>2</sup>, <abbr title="Inertial Measurement Unit">IMU</abbr>.\
+H<sub>2</sub>O, x<sup>2</sup>, <abbr title="Exchangeable Image File Format">EXIF</abbr>.\
 A backslash at the end of a line makes a line break.
 ```
 
 Text can be *emphasized*, **strong**, ***both***, ~~struck through~~ or `code`.
 Raw HTML works as well: <mark>marked</mark>, <kbd>Ctrl</kbd> + <kbd>C</kbd>,
-H<sub>2</sub>O, x<sup>2</sup>, <abbr title="Inertial Measurement Unit">IMU</abbr>.\
+H<sub>2</sub>O, x<sup>2</sup>, <abbr title="Exchangeable Image File Format">EXIF</abbr>.\
 A backslash at the end of a line makes a line break.
 
 Addresses become links automatically, as on GitHub. A file name is not a link:
@@ -39,20 +39,20 @@ https://github.com, www.example.com and user@example.com, but not README.md.
 Bullet and numbered lists can be nested:
 
 ```markdown
-- Frame
-  - Arms
-  - Motor mounts
-- Electronics
-  1. Flight controller
-  2. Motor drivers
+- Camera
+  - Body
+  - Lens
+- Camera bag
+  1. Memory cards
+  2. Spare battery
 ```
 
-- Frame
-  - Arms
-  - Motor mounts
-- Electronics
-  1. Flight controller
-  2. Motor drivers
+- Camera
+  - Body
+  - Lens
+- Camera bag
+  1. Memory cards
+  2. Spare battery
 
 Explicit numbers are kept exactly as written, even when they skip or repeat:
 
@@ -83,66 +83,66 @@ A list can start with any number:
 Task lists:
 
 ```markdown
-- [x] Assemble the frame
-- [x] Flash the firmware
-- [ ] Calibrate the IMU
+- [x] Charge the battery
+- [x] Clean the lens
+- [ ] Format the memory card
 ```
 
-- [x] Assemble the frame
-- [x] Flash the firmware
-- [ ] Calibrate the IMU
+- [x] Charge the battery
+- [x] Clean the lens
+- [ ] Format the memory card
 
 ## Tables
 
 Tables are centered. Colons in the separator line align the columns:
 
 ```markdown
-| Motor       | Rotation | Pin |
-|:------------|:--------:|----:|
-| Front left  |    ↺     |  12 |
-| Front right |    ↻     |  13 |
-| Rear left   |    ↻     |  14 |
-| Rear right  |    ↺     |  15 |
+| Setting | Example | Unit |
+|:--------|:-------:|-----:|
+| Aperture | f/2.8 | f-stop |
+| Shutter | 1/125 | s |
+| ISO | 400 | — |
+| Focal length | 50 | mm |
 ```
 
-| Motor       | Rotation | Pin |
-|:------------|:--------:|----:|
-| Front left  |    ↺     |  12 |
-| Front right |    ↻     |  13 |
-| Rear left   |    ↻     |  14 |
-| Rear right  |    ↺     |  15 |
+| Setting | Example | Unit |
+|:--------|:-------:|-----:|
+| Aperture | f/2.8 | f-stop |
+| Shutter | 1/125 | s |
+| ISO | 400 | — |
+| Focal length | 50 | mm |
 
 The `clean` class removes vertical lines. A Markdown table can't have a class, so it is wrapped in a `<div>`, with blank lines around the table:
 
 ```markdown
 <div class="clean">
 
-| Mode | Description          |
-|------|----------------------|
-| RAW  | Direct motor control |
-| ACRO | Angular rate control |
-| STAB | Stabilized flight    |
+| Mode | Description |
+|------|-------------|
+| M | Manual exposure |
+| A/Av | Aperture priority |
+| S/Tv | Shutter priority |
 
 </div>
 ```
 
 <div class="clean">
 
-| Mode | Description          |
-|------|----------------------|
-| RAW  | Direct motor control |
-| ACRO | Angular rate control |
-| STAB | Stabilized flight    |
+| Mode | Description |
+|------|-------------|
+| M | Manual exposure |
+| A/Av | Aperture priority |
+| S/Tv | Shutter priority |
 
 </div>
 
 A table wider than the page scrolls horizontally instead of widening the page:
 
-| Parameter | Roll | Pitch | Yaw | Description | Units | Default | Minimum | Maximum |
-|-----------|------|-------|-----|-------------|-------|---------|---------|---------|
-| P | 0.05 | 0.05 | 0.3 | Proportional gain | – | 0.05 | 0 | 10 |
-| I | 0.2 | 0.2 | 0.0 | Integral gain | 1/s | 0.2 | 0 | 10 |
-| D | 0.001 | 0.001 | 0.0 | Derivative gain | s | 0.001 | 0 | 1 |
+| File | Aperture | Shutter | ISO | Focal length | Camera | Date | Width | Height |
+|------|----------|---------|-----|--------------|--------|------|------:|-------:|
+| dawn.jpg | f/5.6 | 1/125 s | 200 | 35 mm | A-1 | 06:12 | 6000 | 4000 |
+| street.jpg | f/2.8 | 1/500 s | 400 | 50 mm | A-1 | 14:30 | 6000 | 4000 |
+| night.jpg | f/1.8 | 1/30 s | 1600 | 35 mm | A-1 | 21:05 | 6000 | 4000 |
 
 ## Footnotes
 
@@ -182,18 +182,18 @@ Markdown *works* inside HTML blocks when it is separated by blank lines.
 
 ```html
 <dl>
-<dt>Roll</dt>
-<dd>Rotation around the longitudinal axis.</dd>
-<dt>Pitch</dt>
-<dd>Rotation around the lateral axis.</dd>
+<dt>Aperture</dt>
+<dd>The opening that controls how much light reaches the sensor.</dd>
+<dt>Shutter speed</dt>
+<dd>The time the sensor is exposed to light.</dd>
 </dl>
 ```
 
 <dl>
-<dt>Roll</dt>
-<dd>Rotation around the longitudinal axis.</dd>
-<dt>Pitch</dt>
-<dd>Rotation around the lateral axis.</dd>
+<dt>Aperture</dt>
+<dd>The opening that controls how much light reaches the sensor.</dd>
+<dt>Shutter speed</dt>
+<dd>The time the sensor is exposed to light.</dd>
 </dl>
 
 A heading written in HTML gets an anchor just like a Markdown one:

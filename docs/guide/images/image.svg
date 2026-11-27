@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-labelledby="title">
+  <title id="title">Minimal mountain landscape</title>
+  <rect width="640" height="320" fill="#eaf3f8"/>
+  <circle cx="500" cy="82" r="30" fill="#ef5c4b"/>
+  <path d="M0 248 145 92l142 156z" fill="#b3d5cc"/>
+  <path d="m205 248 164-184 170 184z" fill="#609eb9"/>
+  <path d="m420 248 96-112 124 112z" fill="#b3d5cc"/>
+  <path d="M0 248q145-24 285 8t355-5v69H0z" fill="#ffe2b8"/>
+  <path d="M0 278q155-36 320 0t320-4v46H0z" fill="#263757"/>
+</svg>

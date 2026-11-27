@@ -3,26 +3,26 @@
 An image that stands alone in a paragraph is centered. Click it to zoom in; click again or scroll to zoom out.
 
 ```markdown
-![Quadcopter diagram](images/diagram.svg)
+![Minimal mountain landscape](images/image.svg)
 ```
 
-![Quadcopter diagram](images/diagram.svg)
+![Minimal mountain landscape](images/image.svg)
 
 The title of a Markdown image becomes its caption:
 
 ```markdown
-![Quadcopter diagram](images/diagram.svg "Rotors spinning clockwise are green")
+![Minimal mountain landscape](images/image.svg "A quiet mountain scene")
 ```
 
-![Quadcopter diagram](images/diagram.svg "Rotors spinning clockwise are green")
+![Minimal mountain landscape](images/image.svg "A quiet mountain scene")
 
 Several images in one paragraph stand side by side:
 
 ```markdown
-![](images/diagram.svg) ![](images/diagram.svg)
+![](images/image.svg) ![](images/image.svg)
 ```
 
-![](images/diagram.svg) ![](images/diagram.svg)
+![](images/image.svg) ![](images/image.svg)
 
 An image inside text stays inline:
 
@@ -37,22 +37,22 @@ An image inside text stays inline: ![](../favicon.svg) like this.
 An image written in HTML behaves exactly the same, and its attributes such as `width` are kept:
 
 ```html
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="320">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="320">
 ```
 
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="320">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="320">
 
 A `figure` with a caption can be written explicitly:
 
 ```html
 <figure>
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="240">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240">
 <figcaption>A figure written in HTML</figcaption>
 </figure>
 ```
 
 <figure>
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="240">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240">
 <figcaption>A figure written in HTML</figcaption>
 </figure>
 
@@ -61,26 +61,26 @@ A `figure` with a caption can be written explicitly:
 To put an image at the left or the right edge instead of the center, give it the class `left` or `right`. The image stays a separate block: text does not wrap around it, unlike `align="left"`. A Markdown image can't have a class, so these images are written in HTML.
 
 ```html
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="240" class="left">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="left">
 ```
 
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="240" class="left">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="left">
 
 ```html
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="240" class="right">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="right">
 ```
 
-<img src="images/diagram.svg" alt="Quadcopter diagram" width="240" class="right">
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="right">
 
 ## Paths
 
 Paths can be relative to the page or absolute from the site root. Absolute paths are made relative at build time, so the site works from any folder of a server:
 
 ```markdown
-![](/guide/images/diagram.svg)
+![](/guide/images/image.svg)
 ```
 
-![](/guide/images/diagram.svg)
+![](/guide/images/image.svg)
 
 ## Dark mode
 

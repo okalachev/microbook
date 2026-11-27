@@ -5,26 +5,26 @@
 Картинки для русской версии лежат в английской части сайта и подключаются оттуда по относительному пути.
 
 ```markdown
-![Схема квадрокоптера](../../guide/images/diagram.svg)
+![Минималистичный горный пейзаж](../../guide/images/image.svg)
 ```
 
-![Схема квадрокоптера](../../guide/images/diagram.svg)
+![Минималистичный горный пейзаж](../../guide/images/image.svg)
 
 Заголовок (title) Markdown-изображения становится подписью:
 
 ```markdown
-![Схема квадрокоптера](../../guide/images/diagram.svg "Моторы, вращающиеся по часовой стрелке, — зелёные")
+![Минималистичный горный пейзаж](../../guide/images/image.svg "Спокойный горный пейзаж")
 ```
 
-![Схема квадрокоптера](../../guide/images/diagram.svg "Моторы, вращающиеся по часовой стрелке, — зелёные")
+![Минималистичный горный пейзаж](../../guide/images/image.svg "Спокойный горный пейзаж")
 
 Несколько изображений в одном абзаце стоят рядом:
 
 ```markdown
-![](../../guide/images/diagram.svg) ![](../../guide/images/diagram.svg)
+![](../../guide/images/image.svg) ![](../../guide/images/image.svg)
 ```
 
-![](../../guide/images/diagram.svg) ![](../../guide/images/diagram.svg)
+![](../../guide/images/image.svg) ![](../../guide/images/image.svg)
 
 Изображение внутри текста остаётся в строке:
 
@@ -39,22 +39,22 @@
 Изображение, написанное в HTML, работает точно так же, а его атрибуты, например `width`, сохраняются:
 
 ```html
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="320">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="320">
 ```
 
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="320">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="320">
 
 Элемент `figure` с подписью можно написать явно:
 
 ```html
 <figure>
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="240">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="240">
 <figcaption>Изображение с подписью в HTML</figcaption>
 </figure>
 ```
 
 <figure>
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="240">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="240">
 <figcaption>Изображение с подписью в HTML</figcaption>
 </figure>
 
@@ -63,26 +63,26 @@
 Чтобы поставить изображение к левому или правому краю, а не по центру, задайте ему класс `left` или `right`. Изображение остаётся отдельным блоком: текст его не обтекает, в отличие от `align="left"`. Markdown-изображению нельзя задать класс, поэтому такие изображения пишутся в HTML.
 
 ```html
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="240" class="left">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="240" class="left">
 ```
 
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="240" class="left">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="240" class="left">
 
 ```html
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="240" class="right">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="240" class="right">
 ```
 
-<img src="../../guide/images/diagram.svg" alt="Схема квадрокоптера" width="240" class="right">
+<img src="../../guide/images/image.svg" alt="Минималистичный горный пейзаж" width="240" class="right">
 
 ## Пути
 
 Путь может быть относительным, от страницы, или абсолютным, от корня сайта. Абсолютные пути при сборке становятся относительными, поэтому сайт работает из любой папки на сервере:
 
 ```markdown
-![](/guide/images/diagram.svg)
+![](/guide/images/image.svg)
 ```
 
-![](/guide/images/diagram.svg)
+![](/guide/images/image.svg)
 
 ## Тёмная тема
 

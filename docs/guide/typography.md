@@ -2,7 +2,7 @@
 
 This page shows how ordinary text looks. Text is set in the system font with a line height of 1.6 and a column of about 75 characters. Spacing follows the font size: a heading is closer to its own text than to the text before it.
 
-“Quotes”, ‘single quotes’, an em dash — and an en dash: 1990–2000. A non-breaking space between a number and its unit: 5&nbsp;kg, 12&nbsp;V.
+“Quotes”, ‘single quotes’, an em dash — and an en dash: 1990–2000. A non-breaking space between a number and its unit: 50&nbsp;mm, 1/125&nbsp;s.
 
 ## Second-level heading
 
@@ -22,7 +22,7 @@ A paragraph after a heading. Long words and addresses such as https://example.co
 
 > A quote is marked with a line on the left and a muted color.
 
-| Parameter | Value |
-|-----------|------:|
-| Weight | 250 g |
-| Flight time | 8 min |
+| Setting | Value |
+|---------|------:|
+| Focal length | 50 mm |
+| Shutter speed | 1/125 s |

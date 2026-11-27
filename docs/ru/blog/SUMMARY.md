@@ -3,8 +3,8 @@
 
 # [Блог](README.md)
 
-- [Второй полёт](second-flight.md)
-- [Первый полёт](first-flight.md)
+- [Вторая фотосессия](second-photo-session.md)
+- [Первая фотопрогулка](first-photo-walk.md)
 
 ---
 

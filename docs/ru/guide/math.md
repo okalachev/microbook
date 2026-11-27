@@ -7,41 +7,41 @@
 Формула в строке пишется между знаками доллара:
 
 ```markdown
-Тяга пропеллера $T = k_T \omega^2$, где $\omega$ — угловая скорость.
+Экспозиционное число $EV = \log_2(N^2 / t)$, где $N$ — диафрагменное число, а $t$ — выдержка в секундах.
 ```
 
-Тяга пропеллера $T = k_T \omega^2$, где $\omega$ — угловая скорость.
+Экспозиционное число $EV = \log_2(N^2 / t)$, где $N$ — диафрагменное число, а $t$ — выдержка в секундах.
 
 Знак доллара, за которым идёт цифра, формулой не считается. Чтобы поставить формулу вплотную к знаку доллара, используйте `` $`…`$ ``:
 
 ```markdown
-Мотор стоит $5, а рама $10. Диагональ равна $`\sqrt{2}`$.
+Объектив 50 мм стоит $500, а карта памяти — $20. Диафрагменные числа соседних полных ступеней отличаются в $`\sqrt{2}`$ раза.
 ```
 
-Мотор стоит $5, а рама $10. Диагональ равна $`\sqrt{2}`$.
+Объектив 50 мм стоит $500, а карта памяти — $20. Диафрагменные числа соседних полных ступеней отличаются в $`\sqrt{2}`$ раза.
 
 Выключная формула пишется между двойными знаками доллара:
 
 ```markdown
 $$
-u(t) = K_p e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}
+EV_{100} = \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 $$
 ```
 
 $$
-u(t) = K_p e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}
+EV_{100} = \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 $$
 
 Или в блок кода `math`:
 
 ````markdown
 ```math
-\mathbf{q} = \cos\frac{\theta}{2} + \left(x\,\mathbf{i} + y\,\mathbf{j} + z\,\mathbf{k}\right)\sin\frac{\theta}{2}
+\text{FOV} = 2 \arctan\left(\frac{w}{2f}\right)
 ```
 ````
 
 ```math
-\mathbf{q} = \cos\frac{\theta}{2} + \left(x\,\mathbf{i} + y\,\mathbf{j} + z\,\mathbf{k}\right)\sin\frac{\theta}{2}
+\text{FOV} = 2 \arctan\left(\frac{w}{2f}\right)
 ```
 
 ## Синтаксис mdBook
@@ -75,16 +75,16 @@ R = \begin{pmatrix}
 ```markdown
 $$
 \begin{aligned}
-\dot{\mathbf{v}} &= \frac{1}{m} \mathbf{F} - \mathbf{g} \\
-\dot{\boldsymbol{\omega}} &= I^{-1} \left( \boldsymbol{\tau} - \boldsymbol{\omega} \times I \boldsymbol{\omega} \right)
+H &= \frac{L t}{N^2} \\
+EV &= \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 \end{aligned}
 $$
 ```
 
 $$
 \begin{aligned}
-\dot{\mathbf{v}} &= \frac{1}{m} \mathbf{F} - \mathbf{g} \\
-\dot{\boldsymbol{\omega}} &= I^{-1} \left( \boldsymbol{\tau} - \boldsymbol{\omega} \times I \boldsymbol{\omega} \right)
+H &= \frac{L t}{N^2} \\
+EV &= \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 \end{aligned}
 $$
 

@@ -3,8 +3,8 @@
 
 # [Blog](README.md)
 
-- [Second flight](second-flight.md)
-- [First flight](first-flight.md)
+- [Second photo session](second-photo-session.md)
+- [First photo walk](first-photo-walk.md)
 
 ---
 

@@ -34,7 +34,7 @@ Front matter файла `SUMMARY.md` действует на все страни
 
 ```html
 <title>Моя книга</title>
-<meta name="description" content="Книга о квадрокоптерах.">
+<meta name="description" content="Книга о фотографии.">
 <link rel="stylesheet" href="custom.css">
 ```
 
@@ -50,7 +50,7 @@ Front matter файла `SUMMARY.md` действует на все страни
 {
   "url": "https://example.com/",
   "title": "Моя книга",
-  "description": "Книга о квадрокоптерах.",
+  "description": "Книга о фотографии.",
   "lang": "ru"
 }
 ```

@@ -34,7 +34,7 @@ Front matter of `SUMMARY.md` applies to all pages that use it: this site sets `l
 
 ```html
 <title>My book</title>
-<meta name="description" content="A book about quadcopters.">
+<meta name="description" content="A book about photography.">
 <link rel="stylesheet" href="custom.css">
 ```
 
@@ -50,7 +50,7 @@ A page with `<meta name="robots" content="noindex">` is left out of `sitemap.xml
 {
   "url": "https://example.com/",
   "title": "My book",
-  "description": "A book about quadcopters.",
+  "description": "A book about photography.",
   "lang": "en"
 }
 ```

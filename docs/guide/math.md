@@ -7,41 +7,41 @@ Formulas are written in LaTeX and rendered at build time with [KaTeX](https://ka
 Inline math goes between dollar signs:
 
 ```markdown
-The thrust of a propeller is $T = k_T \omega^2$, where $\omega$ is the angular velocity.
+The exposure value is $EV = \log_2(N^2 / t)$, where $N$ is the f-number and $t$ is the shutter time in seconds.
 ```
 
-The thrust of a propeller is $T = k_T \omega^2$, where $\omega$ is the angular velocity.
+The exposure value is $EV = \log_2(N^2 / t)$, where $N$ is the f-number and $t$ is the shutter time in seconds.
 
 A dollar sign followed by a digit is not math. To put math right next to a dollar sign, use `` $`…`$ ``:
 
 ```markdown
-A motor costs $5 and a frame $10. The diagonal is $`\sqrt{2}`$.
+A 50 mm lens costs $500 and a memory card $20. The ratio between adjacent full-stop apertures is $`\sqrt{2}`$.
 ```
 
-A motor costs $5 and a frame $10. The diagonal is $`\sqrt{2}`$.
+A 50 mm lens costs $500 and a memory card $20. The ratio between adjacent full-stop apertures is $`\sqrt{2}`$.
 
 Display math goes between double dollar signs:
 
 ```markdown
 $$
-u(t) = K_p e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}
+EV_{100} = \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 $$
 ```
 
 $$
-u(t) = K_p e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}
+EV_{100} = \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 $$
 
 Or into a `math` code block:
 
 ````markdown
 ```math
-\mathbf{q} = \cos\frac{\theta}{2} + \left(x\,\mathbf{i} + y\,\mathbf{j} + z\,\mathbf{k}\right)\sin\frac{\theta}{2}
+\text{FOV} = 2 \arctan\left(\frac{w}{2f}\right)
 ```
 ````
 
 ```math
-\mathbf{q} = \cos\frac{\theta}{2} + \left(x\,\mathbf{i} + y\,\mathbf{j} + z\,\mathbf{k}\right)\sin\frac{\theta}{2}
+\text{FOV} = 2 \arctan\left(\frac{w}{2f}\right)
 ```
 
 ## mdBook syntax
@@ -75,16 +75,16 @@ R = \begin{pmatrix}
 ```markdown
 $$
 \begin{aligned}
-\dot{\mathbf{v}} &= \frac{1}{m} \mathbf{F} - \mathbf{g} \\
-\dot{\boldsymbol{\omega}} &= I^{-1} \left( \boldsymbol{\tau} - \boldsymbol{\omega} \times I \boldsymbol{\omega} \right)
+H &= \frac{L t}{N^2} \\
+EV &= \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 \end{aligned}
 $$
 ```
 
 $$
 \begin{aligned}
-\dot{\mathbf{v}} &= \frac{1}{m} \mathbf{F} - \mathbf{g} \\
-\dot{\boldsymbol{\omega}} &= I^{-1} \left( \boldsymbol{\tau} - \boldsymbol{\omega} \times I \boldsymbol{\omega} \right)
+H &= \frac{L t}{N^2} \\
+EV &= \log_2\left(\frac{N^2}{t}\right) - \log_2\left(\frac{ISO}{100}\right)
 \end{aligned}
 $$
 
