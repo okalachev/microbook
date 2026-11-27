@@ -75,8 +75,18 @@
     const site = document.querySelector('search [name="as_sitesearch"]');
     if (site && !site.value) site.value = location.host;
 
-    // Keep the current page visible in a long sidebar
+    // Fit the sidebar below the visible part of the header
     const aside = document.querySelector('body > aside');
+    const header = document.querySelector('body > header');
+    if (aside && header) {
+      const sizeSidebar = () => aside.style.setProperty('--header-visible', `${Math.max(0, header.getBoundingClientRect().bottom)}px`);
+      sizeSidebar();
+      addEventListener('scroll', sizeSidebar, { passive: true });
+      addEventListener('resize', sizeSidebar);
+      new ResizeObserver(sizeSidebar).observe(header, { box: 'border-box' });
+    }
+
+    // Keep the current page visible in a long sidebar
     const current = aside?.querySelector('[aria-current="page"]');
     if (current?.offsetTop + current?.offsetHeight > aside.clientHeight) aside.scrollTop = current.offsetTop - aside.clientHeight / 3;
 

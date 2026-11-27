@@ -111,8 +111,8 @@ body > aside {
   position: sticky;
   top: 0;
   align-self: start;
-  max-height: 100vh;
-  max-height: 100dvh;
+  max-height: calc(100vh - var(--header-visible, 0px));
+  max-height: calc(100dvh - var(--header-visible, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1.25rem 1rem 2rem 1.25rem;
@@ -120,6 +120,7 @@ body > aside {
   line-height: 1.45;
 }
 body > aside > :first-child { margin-top: 0; }
+body > aside > :last-child { margin-bottom: 0; }
 /* The dividing line spans the whole sidebar column, however short the sidebar is */
 body:has(> aside)::before { content: ""; grid-area: aside; border-right: 1px solid var(--border); }
 body > aside :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
