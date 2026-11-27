@@ -1,7 +1,7 @@
 {
   "name": "microbook",
   "version": "0.1.0",
-  "description": "Minimal static site generator for Markdown documentation",
+  "description": "Minimalist static site generator",
   "author": "Oleg Kalachev <okalachev@gmail.com>",
   "repository": {
     "type": "git",
