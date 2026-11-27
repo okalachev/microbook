@@ -10,6 +10,7 @@ const assets = path.join(import.meta.dirname, '..', 'assets');
 const katex = path.dirname(fileURLToPath(import.meta.resolve('katex'))); // wherever npm installed it
 const PARTS = /^(summary|header|footer)\.md$/i; // inherited by all pages in the directory and below
 const INDEX = /^(index|readme)\.md$/i;
+const MARKER = '.microbook';
 
 export function within(dir, file) {
   const rel = path.relative(dir, file);
@@ -23,6 +24,15 @@ export function build(src, out, { base } = {}) {
   const realSrc = fs.realpathSync.native(src);
   const realOut = realpath(out);
   if (within(realOut, realSrc)) throw new Error('Output directory must not contain the source');
+  const existing = fs.lstatSync(out, { throwIfNoEntry: false });
+  if (existing) {
+    if (!existing.isDirectory()) throw new Error('Output must be a directory, not a file or symbolic link');
+    const marker = path.join(out, MARKER);
+    const marked = fs.lstatSync(marker, { throwIfNoEntry: false })?.isFile();
+    if (fs.readdirSync(out).length && !marked) {
+      throw new Error(`Output directory is not empty and has no ${MARKER} marker; choose an empty directory or move its contents`);
+    }
+  }
 
   const config = readJson(path.join(src, 'book.json'));
   const cname = read(path.join(src, 'CNAME'))?.trim().split(/\s/)[0];
@@ -120,6 +130,8 @@ export function build(src, out, { base } = {}) {
 
   // Assemble pages
   fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, MARKER), '');
   for (const file of copies) {
     fs.mkdirSync(path.join(out, posix.dirname(file)), { recursive: true });
     fs.copyFileSync(path.join(src, file), path.join(out, file));

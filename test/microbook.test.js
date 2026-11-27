@@ -97,6 +97,49 @@ test('a nested output reached through an alias can be rebuilt', t => {
   assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
 });
 
+test('only empty or marked output directories can be rebuilt', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  fs.mkdirSync(out);
+  fs.writeFileSync(path.join(out, 'keep.txt'), 'user data');
+  assert.throws(() => build(src, out), /not empty.*\.microbook/);
+  assert.equal(fs.readFileSync(path.join(out, 'keep.txt'), 'utf8'), 'user data');
+  for (const command of ['build', 'serve']) {
+    const result = spawnSync(process.execPath, [cli, command, src, '--out', out, '--port', '0'], { encoding: 'utf8', timeout: 5000 });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /not empty.*\.microbook/);
+    assert.doesNotMatch(result.stdout, /Serving on/);
+    assert.equal(fs.readFileSync(path.join(out, 'keep.txt'), 'utf8'), 'user data');
+  }
+
+  fs.mkdirSync(path.join(out, '.microbook'));
+  assert.throws(() => build(src, out), /not empty.*\.microbook/);
+  assert.equal(fs.readFileSync(path.join(out, 'keep.txt'), 'utf8'), 'user data');
+  fs.rmdirSync(path.join(out, '.microbook'));
+  fs.unlinkSync(path.join(out, 'keep.txt'));
+
+  build(src, out);
+  assert.equal(fs.readFileSync(path.join(out, '.microbook'), 'utf8'), '');
+  fs.writeFileSync(path.join(out, '.microbook'), 'contents are ignored');
+  fs.writeFileSync(path.join(out, 'old.txt'), 'old output');
+  put('README.md', '# Updated');
+  build(src, out);
+  assert.ok(!fs.existsSync(path.join(out, 'old.txt')));
+  assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Updated/);
+  assert.ok(fs.existsSync(path.join(out, '.microbook')));
+});
+
+test('a source .microbook file is copied and also serves as the output marker', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('.microbook', 'source content');
+  for (let i = 0; i < 2; i++) {
+    build(src, out);
+    assert.equal(fs.readFileSync(path.join(out, '.microbook'), 'utf8'), 'source content');
+    assert.equal(fs.readFileSync(path.join(src, '.microbook'), 'utf8'), 'source content');
+  }
+});
+
 test('dotfiles and dot-directories are copied except .git and node_modules', t => {
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');
