@@ -1,0 +1,34 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.11.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - run: npm test
+      - name: Install and run the packed CLI
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/microbook-package-test"
+          mkdir -p "$work"
+          package=$(npm pack --pack-destination "$work")
+          npm install --prefix "$work" "$work/$package" --engine-strict --no-audit --no-fund
+          cd "$work"
+          npm exec --no -- microbook --help
+          npm exec --no -- microbook build "$GITHUB_WORKSPACE/docs" --out "$work/site"
+          test -f "$work/site/index.html"
+          test -f "$work/site/microbook/style.css"
+          grep -q '<html' "$work/site/index.html"
