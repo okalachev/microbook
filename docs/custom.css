@@ -4,7 +4,7 @@
 	header small.center { display: none; }
 }
 
-main[data-page="README"] .logo {
+[data-page="README"] .logo {
 	width: 150px;
 	margin: 1.5rem 0;
 }

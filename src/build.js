@@ -209,12 +209,12 @@ const template = ({ lang, title, head, search, header, aside, main, page, footer
 <title>${title}</title>
 ${head}
 </head>
-<body>
+<body data-page="${escape(page)}">
 ${header ? `<header>\n${header}\n</header>\n` : ''}${aside ? `<aside>\n${aside}\n</aside>\n` : ''}<menu>
 ${aside ? `<li><button type="button" data-action="sidebar" aria-label="Sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></li>\n` : ''}<li><search><form action="https://www.google.com/search"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" name="q" aria-label="Search"></label><input type="hidden" name="as_sitesearch" value="${escape(search)}"></form></search></li>
 <li><button type="button" data-action="theme" aria-label="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></li>
 </menu>
-<main data-page="${escape(page)}">
+<main>
 ${main.trim()}
 </main>
 ${footer ? `<footer>\n${footer}\n</footer>\n` : ''}</body>

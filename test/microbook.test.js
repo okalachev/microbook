@@ -35,6 +35,25 @@ function request(port, url) {
   });
 }
 
+test('body identifies the source page', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('chapter/page.md', '# Chapter');
+  put('a&b.md', '# Special');
+  build(src, out);
+
+  for (const [file, page] of [
+    ['index.html', 'README'],
+    ['chapter/page.html', 'page'],
+    ['a&b.html', 'a&amp;b'],
+    ['404.html', '404'],
+  ]) {
+    const html = fs.readFileSync(path.join(out, file), 'utf8');
+    assert.ok(html.includes(`<body data-page="${page}">`));
+    assert.match(html, /<main>/);
+  }
+});
+
 test('npm package includes the renderer imported by the CLI', t => {
   const npm = process.env.npm_execpath;
   if (!npm?.endsWith('npm-cli.js')) return t.skip('run via npm test');
