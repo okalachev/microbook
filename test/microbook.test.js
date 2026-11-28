@@ -144,6 +144,74 @@ test('a nested output reached through an alias can be rebuilt', t => {
   assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
 });
 
+test('symbolic links to files and directories are built at each link path', t => {
+  const { dir, src, out, put } = fixture(t);
+  const shared = path.join(dir, 'shared');
+  fs.mkdirSync(path.join(shared, 'nested'), { recursive: true });
+  fs.writeFileSync(path.join(shared, 'README.md'), '# Shared\n\n[Next](nested/page.md)');
+  fs.writeFileSync(path.join(shared, 'nested/page.md'), '# Nested');
+  fs.writeFileSync(path.join(shared, 'image.txt'), 'image');
+  put('README.md', '# Home');
+  fs.symlinkSync(shared, path.join(src, 'first'), 'dir');
+  fs.symlinkSync(shared, path.join(src, 'second'), 'dir');
+  fs.symlinkSync(path.join(shared, 'nested'), path.join(shared, 'linked'), 'dir');
+  fs.symlinkSync(path.join(shared, 'nested/page.md'), path.join(src, 'page.md'), 'file');
+  fs.symlinkSync(path.join(shared, 'image.txt'), path.join(src, 'image.txt'), 'file');
+
+  build(src, out);
+  for (const name of ['first', 'second']) {
+    assert.match(fs.readFileSync(path.join(out, name, 'index.html'), 'utf8'), /href="nested\/page\.html"/);
+    for (const subdir of ['nested', 'linked']) {
+      assert.match(fs.readFileSync(path.join(out, name, subdir, 'page.html'), 'utf8'), /Nested/);
+    }
+    assert.equal(fs.readFileSync(path.join(out, name, 'image.txt'), 'utf8'), 'image');
+  }
+  assert.match(fs.readFileSync(path.join(out, 'page.html'), 'utf8'), /Nested/);
+  assert.equal(fs.readFileSync(path.join(out, 'image.txt'), 'utf8'), 'image');
+  assert.equal(fs.lstatSync(path.join(out, 'first')).isDirectory(), true);
+  assert.equal(fs.lstatSync(path.join(out, 'image.txt')).isSymbolicLink(), false);
+});
+
+test('recursive directory links fail before replacing the output', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('chapter/page.md', '# Page');
+  build(src, out);
+  fs.symlinkSync(src, path.join(src, 'chapter', 'back'), 'dir');
+
+  const result = spawnSync(process.execPath, [cli, 'build', src, '--out', out], { encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /Error: Recursive symbolic link: chapter\/back/);
+  assert.doesNotMatch(result.stderr, /^\s+at /m);
+  assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
+});
+
+test('broken and directly recursive symbolic links report filesystem errors', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  const link = path.join(src, 'link');
+  fs.symlinkSync(path.join(src, 'missing'), link, 'dir');
+  assert.throws(() => build(src, out), { code: 'ENOENT' });
+  fs.unlinkSync(link);
+  fs.symlinkSync(link, link, 'dir');
+  assert.throws(() => build(src, out), { code: 'ELOOP' });
+  assert.equal(fs.existsSync(out), false);
+});
+
+test('directory links cannot include the output folder', t => {
+  const { src, put } = fixture(t);
+  const out = path.join(src, 'site');
+  put('README.md', '# Home');
+  build(src, out);
+  fs.symlinkSync(out, path.join(src, 'output-alias'), 'dir');
+  fs.symlinkSync(path.join(out, 'index.html'), path.join(src, 'output-page.html'), 'file');
+
+  build(src, out);
+  assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
+  assert.equal(fs.existsSync(path.join(out, 'output-alias')), false);
+  assert.equal(fs.existsSync(path.join(out, 'output-page.html')), false);
+});
+
 test('only empty or marked output directories can be rebuilt', t => {
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');

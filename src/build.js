@@ -40,7 +40,7 @@ export function build(src, out, { base } = {}) {
   const url = config.url ?? (cname && `https://${cname}/`);
   base ??= url ? new URL(url).pathname.replace(/\/?$/, '/') : '/';
   const outRels = [path.relative(src, out), path.relative(realSrc, realOut)].map(f => f.split(path.sep).join('/'));
-  const files = walk(src, '', f => f === 'book.json' || outRels.includes(f));
+  const files = walk(src, '', f => f === 'book.json' || outRels.includes(f), realOut);
   const warnings = new Set();
   const warn = message => warnings.add(message);
 
@@ -263,12 +263,24 @@ function frontMatter(text) {
   return { data, body: match ? text.slice(match[0].length) : text };
 }
 
-function walk(dir, rel, skip) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+function walk(dir, rel, skip, out, parents = new Set()) {
+  const realDir = fs.realpathSync.native(dir);
+  if (within(out, realDir)) return [];
+  if (parents.has(realDir)) throw new UserError(`Recursive symbolic link: ${rel}`);
+  parents.add(realDir);
+  const files = fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const file = rel ? `${rel}/${entry.name}` : entry.name;
     if (entry.name === '.git' || entry.name === 'node_modules' || skip(file)) return [];
-    return entry.isDirectory() ? walk(path.join(dir, entry.name), file, skip) : [file];
+    const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) {
+      const target = fs.realpathSync.native(full);
+      if (within(out, target)) return [];
+      return fs.statSync(full).isDirectory() ? walk(full, file, skip, out, parents) : [file];
+    }
+    return entry.isDirectory() ? walk(full, file, skip, out, parents) : [file];
   });
+  parents.delete(realDir);
+  return files;
 }
 
 function realpath(file) {
