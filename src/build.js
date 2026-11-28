@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import picomatch from 'picomatch';
 import { render, escape } from './markdown.js';
 import { UserError } from './errors.js';
 
@@ -36,11 +37,23 @@ export function build(src, out, { base } = {}) {
   }
 
   const config = readJson(path.join(src, 'book.json'));
-  const cname = read(path.join(src, 'CNAME'))?.trim().split(/\s/)[0];
+  if (config.ignore !== undefined && (!Array.isArray(config.ignore) || config.ignore.some(p => typeof p !== 'string'))) {
+    throw new UserError('book.json ignore must be an array of path patterns');
+  }
+  const ignored = (config.ignore ?? []).map(pattern => {
+    pattern = pattern.replace(/\/$/, '');
+    if (pattern.split('/').some(part => !part || part === '.' || part === '..')) {
+      throw new UserError('book.json ignore patterns must be paths relative to the source directory');
+    }
+    pattern = pattern.replace(/[\\()[\]{}!+|^$]/g, '\\$&');
+    return picomatch(pattern, { dot: true, keepQuotes: true, nonegate: true, windows: false, debug: true });
+  });
+  const isIgnored = file => ignored.some(match => match(file));
+  const cname = isIgnored('CNAME') ? undefined : read(path.join(src, 'CNAME'))?.trim().split(/\s/)[0];
   const url = config.url ?? (cname && `https://${cname}/`);
   base ??= url ? new URL(url).pathname.replace(/\/?$/, '/') : '/';
   const outRels = [path.relative(src, out), path.relative(realSrc, realOut)].map(f => f.split(path.sep).join('/'));
-  const files = walk(src, '', f => f === 'book.json' || outRels.includes(f), realOut);
+  const files = walk(src, '', f => f === 'book.json' || outRels.includes(f) || isIgnored(f), realOut);
   const warnings = new Set();
   const warn = message => warnings.add(message);
 

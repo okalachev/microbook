@@ -51,11 +51,14 @@ A page with `<meta name="robots" content="noindex">` is left out of `sitemap.xml
   "url": "https://example.com/",
   "title": "My book",
   "description": "A book about photography.",
-  "lang": "en"
+  "lang": "en",
+  "ignore": ["drafts/", "**/*.draft.md"]
 }
 ```
 
 `url` is the address of the published site. It is needed for `sitemap.xml` and for limiting search to the site. Instead of `url`, a `CNAME` file, as used by GitHub Pages, works too.
+
+`ignore` is an array of paths or patterns (`*`, `?`, `**`) relative to the source root for files and folders to leave out of the site.
 
 ## Favicon
 

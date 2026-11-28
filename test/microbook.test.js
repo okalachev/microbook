@@ -292,6 +292,85 @@ test('dotfiles and dot-directories are copied except .git and node_modules', t =
   assert.ok(!fs.existsSync(path.join(out, 'nested/node_modules')));
 });
 
+test('book.json ignore excludes matching source files and directories', t => {
+  const { dir, src, out, put } = fixture(t);
+  put('book.json', JSON.stringify({
+    url: 'https://example.test/',
+    ignore: ['drafts/', '**/*.draft.md', 'images/tmp?.png', 'private.*', 'nested/[old]*.txt',
+      'nested/(old)*.txt', 'nested/{old,new}*.txt', '**/.env', 'alias/'],
+  }));
+  put('README.md', '# Home');
+  put('drafts/README.md', '# Draft');
+  put('drafts/image.png', 'draft image');
+  put('one.draft.md', '# Draft');
+  put('nested/two.draft.md', '# Draft');
+  put('nested/deeper/three.draft.md', '# Draft');
+  put('images/tmp1.png', 'ignored');
+  put('images/tmp12.png', 'kept');
+  put('images/nested/tmp1.png', 'kept');
+  put('private.txt', 'ignored');
+  put('nested/private.txt', 'kept');
+  put('nested/[old].txt', 'ignored');
+  put('nested/(old)!.txt', 'ignored');
+  put('nested/{old,new}!.txt', 'ignored');
+  put('nested/old!.txt', 'kept');
+  put('nested/o.txt', 'kept');
+  put('.env', 'ignored');
+  put('nested/.env', 'ignored');
+  fs.symlinkSync(path.join(dir, 'missing'), path.join(src, 'alias'), 'dir');
+
+  build(src, out);
+  for (const file of ['drafts', 'one.draft.html', 'nested/two.draft.html', 'nested/deeper/three.draft.html',
+    'images/tmp1.png', 'private.txt', 'nested/[old].txt', 'nested/(old)!.txt', 'nested/{old,new}!.txt',
+    '.env', 'nested/.env', 'alias']) {
+    assert.equal(fs.existsSync(path.join(out, file)), false, file);
+  }
+  for (const file of ['index.html', 'images/tmp12.png', 'images/nested/tmp1.png', 'nested/private.txt', 'nested/o.txt', 'nested/old!.txt']) {
+    assert.ok(fs.existsSync(path.join(out, file)), file);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8'), /draft/);
+});
+
+test('ignored CNAME does not configure the site and invalid ignore patterns fail before rebuilding', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('CNAME', 'example.test');
+  put('book.json', JSON.stringify({ ignore: ['CNAME'] }));
+  build(src, out);
+  assert.equal(fs.existsSync(path.join(out, 'CNAME')), false);
+  assert.equal(fs.existsSync(path.join(out, 'sitemap.xml')), false);
+
+  for (const ignore of [null, '*.md', [1], [''], ['/drafts'], ['../drafts'], ['drafts//page.md']]) {
+    put('book.json', JSON.stringify({ ignore }));
+    assert.throws(() => build(src, out), /book\.json ignore/);
+    assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
+  }
+});
+
+test('ignored pages report broken links and ignored layout files are not inherited', t => {
+  const { src, out, put } = fixture(t);
+  put('book.json', JSON.stringify({ ignore: ['secret.md', 'nested/SUMMARY.md', '404.md'] }));
+  put('README.md', '# Home\n\n[Secret](secret.md)');
+  put('SUMMARY.md', '[Home](README.md)');
+  put('secret.md', '# Secret');
+  put('nested/README.md', '# Nested');
+  put('nested/SUMMARY.md', 'Ignored sidebar');
+  put('404.md', '# Custom not found');
+  const warnings = [];
+  const warn = console.warn;
+  try {
+    console.warn = message => warnings.push(message);
+    build(src, out);
+  } finally {
+    console.warn = warn;
+  }
+  assert.ok(warnings.some(warning => warning.includes('broken link secret.md')));
+  const nested = fs.readFileSync(path.join(out, 'nested/index.html'), 'utf8');
+  assert.match(nested, /<aside>[\s\S]*Home[\s\S]*<\/aside>/);
+  assert.doesNotMatch(nested, /Ignored sidebar/);
+  assert.match(fs.readFileSync(path.join(out, '404.html'), 'utf8'), /<h1[^>]*>.*404/);
+});
+
 test('links, scripts and robots metadata survive rendering', t => {
   const { src, out, put } = fixture(t);
   put('book.json', JSON.stringify({ url: 'https://example.test/%D0%BF/' }));
@@ -414,18 +493,28 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.notEqual(nestedBuild, dotfileBuild);
     assert.equal((await request(port, '/.well-known/token')).body, 'updated');
 
+    put('book.json', JSON.stringify({ ignore: ['.well-known/'] }));
+    let ignoredBuild = nestedBuild;
+    for (let i = 0; i < attempts && ignoredBuild === nestedBuild; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      ignoredBuild = (await request(port, '/.microbook-build')).body;
+    }
+    assert.notEqual(ignoredBuild, nestedBuild);
+    assert.equal((await request(port, '/.well-known/token')).status, 404);
+
     put('book.json', '{');
     for (let i = 0; i < attempts && !stderr.includes('Invalid JSON in'); i++) await new Promise(resolve => setTimeout(resolve, 50));
     assert.match(stderr, /Error: Invalid JSON in .*book\.json/);
     assert.doesNotMatch(stderr, /^\s+at /m);
-    assert.equal((await request(port, '/.microbook-build')).body, nestedBuild);
+    assert.equal((await request(port, '/.microbook-build')).body, ignoredBuild);
     put('book.json', '{}');
-    let recovered = nestedBuild;
-    for (let i = 0; i < attempts && recovered === nestedBuild; i++) {
+    let recovered = ignoredBuild;
+    for (let i = 0; i < attempts && recovered === ignoredBuild; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
       recovered = (await request(port, '/.microbook-build')).body;
     }
-    assert.notEqual(recovered, nestedBuild);
+    assert.notEqual(recovered, ignoredBuild);
+    assert.equal((await request(port, '/.well-known/token')).body, 'updated');
   } finally {
     if (child.exitCode === null && child.signalCode === null) {
       child.kill();
