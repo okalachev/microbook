@@ -54,6 +54,25 @@ test('body identifies the source page', t => {
   }
 });
 
+test('summary preserves explicit numbering in nested ordered lists', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('SUMMARY.md', `2. First
+
+   3. Child
+   7. Skipped
+4. Second
+`);
+
+  build(src, out);
+
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  assert.match(html, /<ol start="2">/);
+  assert.match(html, /<ol start="3">/);
+  assert.match(html, /<li value="7">Skipped/);
+  assert.match(html, /<li value="4">\s*<p>Second/);
+});
+
 test('npm package includes the renderer imported by the CLI', t => {
   const npm = process.env.npm_execpath;
   if (!npm?.endsWith('npm-cli.js')) return t.skip('run via npm test');
