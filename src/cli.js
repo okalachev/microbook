@@ -12,7 +12,7 @@ try {
     allowPositionals: true,
     options: {
       out: { type: 'string', short: 'o', default: process.env.MICROBOOK_OUT ?? '_site' },
-      port: { type: 'string', short: 'p', default: process.env.PORT ?? '3000' },
+      port: { type: 'string', short: 'p', default: process.env.MICROBOOK_PORT ?? '3000' },
       help: { type: 'boolean', short: 'h' },
     },
   });

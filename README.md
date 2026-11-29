@@ -27,6 +27,6 @@ microbook serve [source] [--out _site] [--port 3000]
 `build` turns the source folder (`.` by default) into a static site in `_site`.
 `serve` builds the site, serves it and reloads open pages when files change.
 
-The output folder can also be set with the `MICROBOOK_OUT` environment variable, and the port with `PORT`.
+The output folder can also be set with the `MICROBOOK_OUT` environment variable, and the port with `MICROBOOK_PORT`.
 
 The [documentation](docs/README.md) is itself a Microbook site that demonstrates every feature. To work on Microbook, clone the repository, run `npm install`, and view the documentation with `npm run serve`.
