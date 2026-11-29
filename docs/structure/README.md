@@ -6,7 +6,7 @@ This documentation is built from such a folder:
 
 ```
 docs/
-├── book.json           optional settings
+├── microbook.json      optional settings
 ├── SUMMARY.md          sidebar for the whole site
 ├── HEADER.md           header for the whole site
 ├── FOOTER.md           footer for the whole site

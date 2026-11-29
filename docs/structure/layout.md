@@ -94,7 +94,7 @@ The theme follows the system setting. The ◐ button switches between the light 
 
 ## Search
 
-The search field opens Google with the query limited to this site. The site address is taken from `url` in `book.json` or from the `CNAME` file. Without them, the address the page is opened from is used.
+The search field opens Google with the query limited to this site. The site address is taken from `url` in `microbook.json` or from the `CNAME` file. Without them, the address the page is opened from is used.
 
 ## Printing
 

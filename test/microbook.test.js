@@ -68,9 +68,9 @@ test('npm package includes the renderer imported by the CLI', t => {
 test('expected command errors are concise and return a non-zero status', t => {
   const { dir, src, out, put } = fixture(t);
   put('README.md', '# Home');
-  put('book.json', '{');
+  put('microbook.json', '{');
   const cases = [
-    { args: ['build', src, '--out', out], message: /Invalid JSON in .*book\.json/ },
+    { args: ['build', src, '--out', out], message: /Invalid JSON in .*microbook\.json/ },
     { args: ['build', path.join(dir, 'missing'), '--out', out], message: /ENOENT/ },
     { args: ['build', '--unknown'], message: /unknown/i },
     { args: ['serve', src, '--port', 'not-a-port'], message: /Port must be an integer/ },
@@ -85,10 +85,11 @@ test('expected command errors are concise and return a non-zero status', t => {
   }
 });
 
-test('book.json supports comments while preserving strings', t => {
+test('microbook.json supports comments while preserving strings', t => {
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');
-  put('book.json', `{
+  put('book.json', '{"title": "Old"}');
+  put('microbook.json', `{
     // Site URL
     "url": "https://example.test/",
     /* A comment
@@ -99,14 +100,16 @@ test('book.json supports comments while preserving strings', t => {
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   assert.ok(html.includes('<title>Home — A &quot;quoted&quot; // title /* intact */</title>'));
   assert.match(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8'), /https:\/\/example\.test\//);
+  assert.equal(fs.existsSync(path.join(out, 'microbook.json')), false);
+  assert.equal(fs.readFileSync(path.join(out, 'book.json'), 'utf8'), '{"title": "Old"}');
 });
 
-test('book.json rejects malformed JSON and unterminated comments', t => {
+test('microbook.json rejects malformed JSON and unterminated comments', t => {
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');
   for (const json of ['{"title": "Site",}', '{} /* unfinished', '{"title": tru/* comment */e}']) {
-    put('book.json', json);
-    assert.throws(() => build(src, out), /Invalid JSON in .*book\.json/);
+    put('microbook.json', json);
+    assert.throws(() => build(src, out), /Invalid JSON in .*microbook\.json/);
   }
 });
 
@@ -317,9 +320,9 @@ test('dotfiles and dot-directories are copied except .git and node_modules', t =
   assert.ok(!fs.existsSync(path.join(out, 'nested/node_modules')));
 });
 
-test('book.json ignore excludes matching source files and directories', t => {
+test('microbook.json ignore excludes matching source files and directories', t => {
   const { dir, src, out, put } = fixture(t);
-  put('book.json', JSON.stringify({
+  put('microbook.json', JSON.stringify({
     url: 'https://example.test/',
     ignore: ['drafts/', '**/*.draft.md', 'images/tmp?.png', 'private.*', 'nested/[old]*.txt',
       'nested/(old)*.txt', 'nested/{old,new}*.txt', '**/.env', 'alias/'],
@@ -360,21 +363,21 @@ test('ignored CNAME does not configure the site and invalid ignore patterns fail
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');
   put('CNAME', 'example.test');
-  put('book.json', JSON.stringify({ ignore: ['CNAME'] }));
+  put('microbook.json', JSON.stringify({ ignore: ['CNAME'] }));
   build(src, out);
   assert.equal(fs.existsSync(path.join(out, 'CNAME')), false);
   assert.equal(fs.existsSync(path.join(out, 'sitemap.xml')), false);
 
   for (const ignore of [null, '*.md', [1], [''], ['/drafts'], ['../drafts'], ['drafts//page.md']]) {
-    put('book.json', JSON.stringify({ ignore }));
-    assert.throws(() => build(src, out), /book\.json ignore/);
+    put('microbook.json', JSON.stringify({ ignore }));
+    assert.throws(() => build(src, out), /microbook\.json ignore/);
     assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /Home/);
   }
 });
 
 test('ignored pages report broken links and ignored layout files are not inherited', t => {
   const { src, out, put } = fixture(t);
-  put('book.json', JSON.stringify({ ignore: ['secret.md', 'nested/SUMMARY.md', '404.md'] }));
+  put('microbook.json', JSON.stringify({ ignore: ['secret.md', 'nested/SUMMARY.md', '404.md'] }));
   put('README.md', '# Home\n\n[Secret](secret.md)');
   put('SUMMARY.md', '[Home](README.md)');
   put('secret.md', '# Secret');
@@ -398,7 +401,7 @@ test('ignored pages report broken links and ignored layout files are not inherit
 
 test('links, scripts and robots metadata survive rendering', t => {
   const { src, out, put } = fixture(t);
-  put('book.json', JSON.stringify({ url: 'https://example.test/%D0%BF/' }));
+  put('microbook.json', JSON.stringify({ url: 'https://example.test/%D0%BF/' }));
   put('README.md', `# Home
 
 [Unicode](/папка/страница.md)
@@ -518,7 +521,7 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.notEqual(nestedBuild, dotfileBuild);
     assert.equal((await request(port, '/.well-known/token')).body, 'updated');
 
-    put('book.json', JSON.stringify({ ignore: ['.well-known/'] }));
+    put('microbook.json', JSON.stringify({ ignore: ['.well-known/'] }));
     let ignoredBuild = nestedBuild;
     for (let i = 0; i < attempts && ignoredBuild === nestedBuild; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -527,12 +530,12 @@ test('serve rejects traversal and malformed paths without stopping', async t => 
     assert.notEqual(ignoredBuild, nestedBuild);
     assert.equal((await request(port, '/.well-known/token')).status, 404);
 
-    put('book.json', '{');
+    put('microbook.json', '{');
     for (let i = 0; i < attempts && !stderr.includes('Invalid JSON in'); i++) await new Promise(resolve => setTimeout(resolve, 50));
-    assert.match(stderr, /Error: Invalid JSON in .*book\.json/);
+    assert.match(stderr, /Error: Invalid JSON in .*microbook\.json/);
     assert.doesNotMatch(stderr, /^\s+at /m);
     assert.equal((await request(port, '/.microbook-build')).body, ignoredBuild);
-    put('book.json', '{}');
+    put('microbook.json', '{}');
     let recovered = ignoredBuild;
     for (let i = 0; i < attempts && recovered === ignoredBuild; i++) {
       await new Promise(resolve => setTimeout(resolve, 50));

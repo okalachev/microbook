@@ -37,14 +37,14 @@ export function build(src, out, { base } = {}) {
     }
   }
 
-  const config = readJson(path.join(src, 'book.json'));
+  const config = readJson(path.join(src, 'microbook.json'));
   if (config.ignore !== undefined && (!Array.isArray(config.ignore) || config.ignore.some(p => typeof p !== 'string'))) {
-    throw new UserError('book.json ignore must be an array of path patterns');
+    throw new UserError('microbook.json ignore must be an array of path patterns');
   }
   const ignored = (config.ignore ?? []).map(pattern => {
     pattern = pattern.replace(/\/$/, '');
     if (pattern.split('/').some(part => !part || part === '.' || part === '..')) {
-      throw new UserError('book.json ignore patterns must be paths relative to the source directory');
+      throw new UserError('microbook.json ignore patterns must be paths relative to the source directory');
     }
     pattern = pattern.replace(/[\\()[\]{}!+|^$]/g, '\\$&');
     return picomatch(pattern, { dot: true, keepQuotes: true, nonegate: true, windows: false, debug: true });
@@ -54,7 +54,7 @@ export function build(src, out, { base } = {}) {
   const url = config.url ?? (cname && `https://${cname}/`);
   base ??= url ? new URL(url).pathname.replace(/\/?$/, '/') : '/';
   const outRels = [path.relative(src, out), path.relative(realSrc, realOut)].map(f => f.split(path.sep).join('/'));
-  const files = walk(src, '', f => f === 'book.json' || outRels.includes(f) || isIgnored(f), realOut);
+  const files = walk(src, '', f => f === 'microbook.json' || outRels.includes(f) || isIgnored(f), realOut);
   const warnings = new Set();
   const warn = message => warnings.add(message);
 
@@ -209,7 +209,7 @@ export function build(src, out, { base } = {}) {
     fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + sitemap.map(loc).sort().map(loc => `<url><loc>${loc}</loc></url>\n`).join('') + '</urlset>\n');
   } else {
-    warn('sitemap.xml is not generated: set "url" in book.json or add a CNAME file');
+    warn('sitemap.xml is not generated: set "url" in microbook.json or add a CNAME file');
   }
   for (const message of warnings) console.warn(`Warning: ${message}`);
   console.log(`Built ${pages.size} pages, copied ${copies.length} files to ${path.relative('.', out) || '.'} in ${Date.now() - started} ms`);

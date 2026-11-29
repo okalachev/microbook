@@ -10,7 +10,7 @@ microbook is a minimal static site generator for Markdown documentation. It is b
 - **Use what exists.** Prefer built-in Node.js modules (`node:util` parseArgs, `fs.watch`, `http`) and browser features (`light-dark()`, `<search>`, `<menu>`, `:has()`, `aria-current`, print CSS) over custom code.
 - **Standard HTML.** `header`, `aside`, `main`, `footer`, `figure`/`img`, `a`, `ul`/`ol`, `p`, `blockquote`, `table`. No extra wrappers or classes where an element or attribute already says it. All interface elements are icons, never words, so the site works in any language.
 - **Real links.** Every link is an ordinary link to a real page. No SPA, no history API, no client-side routing.
-- **Common sense over configuration.** Everything that can be derived from the files is derived. Settings that can't are taken from front matter first, then from `book.json`. `book.json` is optional and minimal.
+- **Common sense over configuration.** Everything that can be derived from the files is derived. Settings that can't are taken from front matter first, then from `microbook.json`. `microbook.json` is optional and minimal.
 - **GitHub compatibility.** Documentation that renders correctly on GitHub must render correctly here: GFM, alerts, math, heading anchors, relative links, `#gh-dark-mode-only` images. Extensions (figure captions, explicit list numbers) must not break GitHub rendering.
 - **Markdown and HTML are equal.** Images, links and headings work the same when written in HTML: links are processed on the rendered HTML, not on Markdown tokens.
 - **Perfect typography.** Spacing follows the font size and the document structure. Print gets its own style. One built-in style, no themes; users override it with their own CSS.
@@ -30,7 +30,7 @@ microbook is a minimal static site generator for Markdown documentation. It is b
 - Every `.md` file becomes `.html`; `README.md` and `index.md` become `index.html` (`index.md` wins). Other files are copied unchanged. Dotfiles, `node_modules` and the output folder are skipped.
 - `SUMMARY.md` (sidebar), `HEADER.md` and `FOOTER.md` apply to their folder and below, each inherited separately. A nearer file replaces a farther one; an empty file removes the part.
 - `<title>`, `<meta>`, `<link>` and `<style>` in Markdown go to `<head>`. In `SUMMARY.md` they apply to all pages using it; `<title>` there is the site title.
-- Front matter keys: `lang`, `sidebar`, `header`, `footer`. Front matter of `SUMMARY.md` is the default for its pages; `book.json` is the default for all. `book.json` also has `url` (or a `CNAME` file), `title` and `description`.
+- Front matter keys: `lang`, `sidebar`, `header`, `footer`. Front matter of `SUMMARY.md` is the default for its pages; `microbook.json` is the default for all. `microbook.json` also has `url` (or a `CNAME` file), `title` and `description`.
 - Links in the output are relative, so the site works at any path. Only `404.html` uses absolute links, based on the path of `url`.
 
 ## Development

@@ -4,7 +4,7 @@ Most things are found from the files themselves. What can't be guessed is set in
 
 1. The front matter of a page.
 2. The front matter of the `SUMMARY.md` that applies to the page.
-3. `book.json` in the root of the source folder.
+3. `microbook.json` in the root of the source folder.
 
 ## Front matter
 
@@ -42,9 +42,9 @@ Front matter of `SUMMARY.md` applies to all pages that use it: this site sets `l
 
 A page with `<meta name="robots" content="noindex">` is left out of `sitemap.xml`. This site has such a page, `structure/hidden.md`, which is not linked from anywhere.
 
-## book.json
+## microbook.json
 
-`book.json` is optional (comments are supported). It holds what can't be set elsewhere, and defaults for the rest:
+`microbook.json` is optional (comments are supported). It holds what can't be set elsewhere, and defaults for the rest:
 
 ```json
 {
