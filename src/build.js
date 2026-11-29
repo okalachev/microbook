@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import picomatch from 'picomatch';
+import stripJsonComments from 'strip-json-comments';
 import { render, escape } from './markdown.js';
 import { UserError } from './errors.js';
 
@@ -312,7 +313,7 @@ const decode = s => { try { return decodeURIComponent(s) } catch { return s } };
 const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
 function readJson(file) {
   const contents = read(file) ?? '{}';
-  try { return JSON.parse(contents) }
+  try { return JSON.parse(stripJsonComments(contents)) }
   catch (error) {
     if (error instanceof SyntaxError) throw new UserError(`Invalid JSON in ${file}: ${error.message}`);
     throw error;

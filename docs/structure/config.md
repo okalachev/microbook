@@ -44,11 +44,11 @@ A page with `<meta name="robots" content="noindex">` is left out of `sitemap.xml
 
 ## book.json
 
-`book.json` is optional. It holds what can't be set elsewhere, and defaults for the rest:
+`book.json` is optional (comments are supported). It holds what can't be set elsewhere, and defaults for the rest:
 
 ```json
 {
-  "url": "https://example.com/",
+  "url": "https://example.com/", // published site address
   "title": "My book",
   "description": "A book about photography.",
   "lang": "en",

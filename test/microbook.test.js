@@ -85,6 +85,31 @@ test('expected command errors are concise and return a non-zero status', t => {
   }
 });
 
+test('book.json supports comments while preserving strings', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  put('book.json', `{
+    // Site URL
+    "url": "https://example.test/",
+    /* A comment
+       on multiple lines */
+    "title": "A \\"quoted\\" // title /* intact */"
+  } // End of configuration`);
+  build(src, out);
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  assert.ok(html.includes('<title>Home — A &quot;quoted&quot; // title /* intact */</title>'));
+  assert.match(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8'), /https:\/\/example\.test\//);
+});
+
+test('book.json rejects malformed JSON and unterminated comments', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '# Home');
+  for (const json of ['{"title": "Site",}', '{} /* unfinished', '{"title": tru/* comment */e}']) {
+    put('book.json', json);
+    assert.throws(() => build(src, out), /Invalid JSON in .*book\.json/);
+  }
+});
+
 test('a busy port is reported without a stack trace and serve exits', async t => {
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');
