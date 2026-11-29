@@ -62,6 +62,7 @@ body > header li { margin: 0; }
 body > header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: 1.125rem; }
 body > header a { color: inherit; text-decoration: none; }
 body > header a:hover, body > header a[aria-current] { color: var(--link); }
+body > header img { vertical-align: middle; }
 
 body > footer {
 	padding: 1.5rem;
