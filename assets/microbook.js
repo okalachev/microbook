@@ -75,8 +75,33 @@
     const site = document.querySelector('search [name="as_sitesearch"]');
     if (site && !site.value) site.value = location.host;
 
-    // Fit the sidebar below the visible part of the header
     const aside = document.querySelector('body > aside');
+    // Display sidebar numbers inside their rows while retaining native list semantics
+    const integer = value => value !== null && /^[\t\n\f\r ]*[+-]?\d/.test(value);
+    const first = node => [...node.childNodes].find(child => child.nodeType === 1 || child.nodeType === 3 && child.textContent.trim());
+    for (const list of aside?.querySelectorAll('ol') ?? []) {
+      const items = [...list.children].filter(item => item.tagName === 'LI');
+      let number = list.reversed && !integer(list.getAttribute('start')) ? items.length : list.start;
+      for (const item of items) {
+        if (integer(item.getAttribute('value'))) number = item.value;
+        if (!item.matches(':has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child)')) {
+          const initial = first(item);
+          const paragraph = initial?.tagName === 'P' ? initial : null;
+          const link = paragraph ? first(paragraph) : initial;
+          const target = link?.tagName === 'A' ? link : paragraph ?? item;
+          const marker = document.createElement('span');
+          marker.dataset.sidebarNumber = '';
+          marker.ariaHidden = 'true';
+          marker.textContent = `${number}. `;
+          target.prepend(marker);
+          item.dataset.sidebarNumber = '';
+        }
+        number += list.reversed ? -1 : 1;
+      }
+      list.dataset.sidebarNumber = '';
+    }
+
+    // Fit the sidebar below the visible part of the header
     const header = document.querySelector('body > header');
     if (aside && header) {
       const sizeSidebar = () => aside.style.setProperty('--header-visible', `${Math.max(0, header.getBoundingClientRect().bottom)}px`);

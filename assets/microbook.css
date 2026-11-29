@@ -115,7 +115,7 @@ body > aside {
 	max-height: calc(100dvh - var(--header-visible, 0px));
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	padding: 1.25rem 1rem 2rem 1.25rem;
+	padding: 1.25rem 1.5rem 2rem;
 	font-size: .9375rem;
 	line-height: 1.45;
 }
@@ -124,25 +124,30 @@ body > aside > :last-child { margin-bottom: 0; }
 /* The dividing line spans the whole sidebar column, however short the sidebar is */
 body:has(> aside)::before { content: ""; grid-area: aside; border-right: 1px solid var(--border); }
 body > aside :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
-body > aside ol { padding-left: 1.75em; list-style: decimal; }
-body > aside ol > li::marker { color: var(--muted); font-size: .9em; }
-body > aside li > :is(ul, ol) { margin: .125rem 0 .25rem .625rem; padding-left: .5rem; }
-body > aside li > ol { padding-left: 2.25em; }
+body > aside ol { padding-left: 1em; list-style: decimal; }
+body > aside ol > li::marker, body > aside span[data-sidebar-number] { color: color-mix(in srgb, var(--muted) 75%, var(--bg)); font-size: .9em; font-weight: normal; }
+body > aside li > :is(ul, ol) { margin: .125rem 0 .25rem; padding-left: .5rem; }
+body > aside li > ol { padding-left: 1.75em; }
+body > aside ol[data-sidebar-number] { padding-left: 0; }
+body > aside li > ol[data-sidebar-number] { padding-left: .5rem; }
+body > aside ol > li[data-sidebar-number]::marker { content: ""; }
+body > aside span[data-sidebar-number] { white-space: pre; }
+body > aside ol[data-sidebar-number] > li:has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child) { padding-left: 1.4em; }
 body > aside li { margin: .0625rem 0; }
 body > aside li > p { margin: 0; }
 /* A table of contents entry is a link at the start of a list item; other links stay ordinary inline links */
-body > aside :where(li, li > p) > a:first-child { display: block; padding: .25rem .5rem; border-radius: .375rem; color: inherit; text-decoration: none; }
+body > aside :where(li, li > p) > a:first-child { display: block; margin: 0 -.5rem; padding: .25rem .5rem; border-radius: .375rem; color: inherit; text-decoration: none; }
+body > aside ol:not([data-sidebar-number]) > li > a:first-child, body > aside ol:not([data-sidebar-number]) > li > p > a:first-child { margin-left: calc(-1em - .5rem); padding-left: calc(1em + .5rem); }
 body > aside :where(li, li > p) > a:first-child:hover { color: var(--link); }
 body > aside a[aria-current="page"] { color: var(--link); background: var(--bg-alt); font-weight: 500; }
 /* [Chapter](): a chapter not written yet */
-body > aside a:not([href]), body > aside li:has(> a:not([href]))::marker { color: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
-body > aside :is(h1, h2, h3, h4, h5, h6) { margin: 1.5rem .5rem .375rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+body > aside a:not([href]), body > aside li:has(> a:not([href]))::marker, body > aside a:not([href]) > span[data-sidebar-number] { color: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+body > aside :is(h1, h2, h3, h4, h5, h6) { margin: 1.5rem 0 .375rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 body > aside h1 { font-size: 1.0625rem; letter-spacing: 0; text-transform: none; color: var(--text); }
 body > aside :is(h1, h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
-body > aside :is(p, figure, blockquote, details, pre) { margin: .75rem .5rem; }
-body > aside hr { margin: 1rem .5rem; }
-body > aside summary { padding: .25rem .5rem; }
-body > aside details > :not(summary) { margin-left: .5rem; }
+body > aside :is(p, figure, blockquote, details, pre) { margin: .75rem 0; }
+body > aside hr { margin: 1rem 0; }
+body > aside summary { padding: .25rem 0; }
 body > aside img { max-width: 100%; }
 
 /* Content */
@@ -312,6 +317,7 @@ details[open] > summary { margin-bottom: .5rem; }
 		z-index: 20;
 		width: min(var(--sidebar), 85vw);
 		max-height: none;
+		padding-inline: 1rem;
 		background: var(--bg);
 		box-shadow: 0 0 2rem rgb(0 0 0 / .3);
 	}
