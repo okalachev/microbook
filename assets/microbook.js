@@ -99,6 +99,7 @@
         number += list.reversed ? -1 : 1;
       }
       list.dataset.sidebarNumber = '';
+      if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
     }
 
     // Fit the sidebar below the visible part of the header

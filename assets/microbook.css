@@ -131,7 +131,7 @@ body > aside li > :is(ul, ol) { margin: .125rem 0 .25rem; padding-left: .5rem; }
 body > aside li > ol { padding-left: 1.75em; }
 body > aside ol[data-sidebar-number] { padding-left: 0; }
 body > aside li > ol[data-sidebar-number] { padding-left: .5rem; }
-body > aside ol > li[data-sidebar-number]::marker { content: ""; }
+body > aside ol > li[data-sidebar-number] { list-style: none; }
 body > aside span[data-sidebar-number] { white-space: pre; }
 body > aside ol[data-sidebar-number] > li:has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child) { padding-left: 1.4em; }
 body > aside li { margin: .0625rem 0; }
