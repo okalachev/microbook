@@ -3,8 +3,9 @@ lang: en
 ---
 
 <title>Microbook — minimalist static site generator</title>
-<meta name="description" content="A minimal static site generator for documentation.">
+<meta name="description" content="Microbook turns a folder of Markdown files into a static website. Every Markdown-file becomes an HTML-page, and every other file is copied as is. The folder structure is kept, and no particular structure is required.">
 <link rel="stylesheet" href="custom.css">
+<script type="text/javascript">(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');ym(37286925, 'init', {clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true}); </script> <noscript><div><img src="https://mc.yandex.ru/watch/37286925" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
 * [About](README.md)
 

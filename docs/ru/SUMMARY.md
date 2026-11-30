@@ -2,11 +2,12 @@
 lang: ru
 ---
 
-<title>Microbook</title>
-<meta name="description" content="Минималистичный генератор статических сайтов для документации.">
+<title>Microbook — минималистичный генератор статических сайтов</title>
+<meta name="description" content="Microbook собирает статический сайт из папки с Markdown-файлами. Каждый Markdown-файл становится HTML-страницей, остальные файлы копируются как есть. Структура папок сохраняется, никаких требований к ней нет.">
 <link rel="stylesheet" href="../custom.css">
+<script type="text/javascript">(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');ym(37286925, 'init', {clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true}); </script> <noscript><div><img src="https://mc.yandex.ru/watch/37286925" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
-# [Главная](README.md)
+* [Главная](README.md)
 
 1. [Как писать страницы](guide/README.md)
    1. [Markdown](guide/markdown.md)
