@@ -62,7 +62,7 @@
   addEventListener('click', e => {
     if (zoomed) return unzoom();
     const img = e.target.closest('main img');
-    if (img && !img.closest('a')) zoom(img);
+    if (img && !img.closest('a') && !img.classList.contains('no-zoom')) zoom(img);
   });
 
   addEventListener('DOMContentLoaded', () => {

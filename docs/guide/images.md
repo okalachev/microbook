@@ -72,6 +72,16 @@ To put an image at the left or the right edge instead of the center, give it the
 
 <img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="right">
 
+## Disabling zoom
+
+Give an image the class `no-zoom` to turn zoom off for it:
+
+```html
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="no-zoom">
+```
+
+<img src="images/image.svg" alt="Minimal mountain landscape" width="240" class="no-zoom">
+
 ## Paths
 
 Paths can be relative to the page or absolute from the site root. Absolute paths are made relative at build time, so the site works from any folder of a server:

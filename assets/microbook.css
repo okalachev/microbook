@@ -281,7 +281,7 @@ img.left, img.right { display: block; }
 img.left { margin-right: auto; }
 img.right { margin-left: auto; }
 main img { transition: transform .3s; }
-main img:not(a img) { cursor: zoom-in; }
+main img:not(a img, .no-zoom) { cursor: zoom-in; }
 main :has(img.zoomed) { overflow: visible !important; } /* tables and other scrolling blocks would clip the zoomed image */
 main img.zoomed { position: relative; z-index: 10; cursor: zoom-out; background: var(--bg); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 92%, transparent); }
 @media (prefers-reduced-motion: reduce) { main img { transition: none; } }
