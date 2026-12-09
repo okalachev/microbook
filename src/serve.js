@@ -55,6 +55,7 @@ export function serve(src, out, port) {
         file = path.join(file, 'index.html');
       }
       let status = 200;
+      if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html'; // cleanUrls
       if (!fs.existsSync(file)) [status, file] = [404, path.join(out, '404.html')];
       if (!fs.existsSync(file)) return res.writeHead(404).end();
       const realFile = fs.realpathSync.native(file);

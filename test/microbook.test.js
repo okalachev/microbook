@@ -123,6 +123,20 @@ test('microbook.json supports comments while preserving strings', t => {
   assert.equal(fs.readFileSync(path.join(out, 'book.json'), 'utf8'), '{"title": "Old"}');
 });
 
+test('cleanUrls drops .html from page links and the sitemap but not from files', t => {
+  const { src, out, put } = fixture(t);
+  put('README.md', '[a](a/b.md#x) [i](a/index.md) [f](f.txt)');
+  put('a/b.md', '# X');
+  put('a/index.md', '# A');
+  put('f.txt', 'f');
+  put('microbook.json', '{"cleanUrls": true, "url": "https://example.test/"}');
+  build(src, out);
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  assert.ok(html.includes('href="a/b#x"') && html.includes('href="a/"') && html.includes('href="f.txt"'));
+  const sitemap = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('<loc>https://example.test/a/b</loc>') && sitemap.includes('<loc>https://example.test/a/</loc>'));
+});
+
 test('microbook.json rejects malformed JSON and unterminated comments', t => {
   const { src, out, put } = fixture(t);
   put('README.md', '# Home');

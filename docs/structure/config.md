@@ -52,11 +52,14 @@ A page with `<meta name="robots" content="noindex">` is left out of `sitemap.xml
   "title": "My book",
   "description": "A book about photography.",
   "lang": "en",
+  "cleanUrls": true,
   "ignore": ["drafts/", "**/*.draft.md"]
 }
 ```
 
 `url` is the address of the published site. It is needed for `sitemap.xml` and for limiting search to the site. Instead of `url`, a `CNAME` file, as used by GitHub Pages, works too.
+
+`cleanUrls` makes links point to `page` instead of `page.html`. The host must serve `page.html` at `/page`, as Firebase Hosting (`cleanUrls`), Netlify and GitHub Pages do; otherwise such links are broken.
 
 `ignore` is an array of paths or patterns (`*`, `?`, `**`) relative to the source root for files and folders to leave out of the site.
 

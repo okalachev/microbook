@@ -98,7 +98,8 @@ export function build(src, out, { base } = {}) {
   // URL of an output file as seen from a page: relative, or absolute for the 404 page served at any path
   function href(file, page) {
     const dir = file === 'index.html' || file.endsWith('/index.html');
-    const target = dir ? file.slice(0, -'index.html'.length) : file;
+    let target = dir ? file.slice(0, -'index.html'.length) : file;
+    if (config.cleanUrls && !dir && pages.has(file)) target = target.slice(0, -'.html'.length);
     if (page.out === '404.html') return base + encodePath(target);
     const rel = posix.relative(posix.dirname(page.out), dir ? target || '.' : target);
     return encodePath(dir ? (rel ? rel + '/' : './') : rel);
@@ -205,7 +206,8 @@ export function build(src, out, { base } = {}) {
     fs.cpSync(path.join(katex, 'fonts'), path.join(out, 'microbook', 'katex', 'fonts'), { recursive: true, filter: f => !/\.(woff|ttf)$/.test(f) });
   }
   if (url) {
-    const loc = file => escape(new URL(encodePath(file.replace(/(^|\/)index\.html$/, '$1')), url.replace(/\/?$/, '/')).href);
+    const clean = file => file.replace(/(^|\/)index\.html$/, '$1').replace(config.cleanUrls ? /\.html$/ : /(?!)/, '');
+    const loc = file => escape(new URL(encodePath(clean(file)), url.replace(/\/?$/, '/')).href);
     fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + sitemap.map(loc).sort().map(loc => `<url><loc>${loc}</loc></url>\n`).join('') + '</urlset>\n');
   } else {
